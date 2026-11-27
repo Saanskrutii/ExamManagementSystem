@@ -2,58 +2,48 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Exam Management System</title>
-    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Merit helps schools create, deliver and review examinations in one calm, organised workspace.">
+  <title>Merit | Examinations, under control</title>
+  <link rel="stylesheet" href="{% static 'css/login.css' %}">
+  <link rel="stylesheet" href="{% static 'css/brand-site.css' %}?v=3">
 </head>
-<body>
-
-    <main class="home-page">
-        <div class="home-card">
-
-            <div class="home-brand">
-                <div class="home-logo" aria-hidden="true">
-                    <span class="home-logo-mark">EMS</span>
-                </div>
-                <h1 class="home-title">Exam Management System</h1>
-                <p class="home-subtitle">AI-powered platform for creating, managing, and analyzing examinations.</p>
-            </div>
-
-            <div class="feature-grid">
-
-                <div class="feature-card">
-                    <div class="feature-icon" aria-hidden="true"></div>
-                    <h2 class="feature-title">Create &amp; Manage Exams</h2>
-                    <ul class="feature-list">
-                        <li>Question Bank</li>
-                        <li>AI Question Generation</li>
-                        <li>Test Scheduling</li>
-                    </ul>
-                </div>
-
-                <div class="feature-card">
-                    <div class="feature-icon" aria-hidden="true"></div>
-                    <h2 class="feature-title">Analyze Student Performance</h2>
-                    <ul class="feature-list">
-                        <li>Detailed Reports</li>
-                        <li>Topic-wise Analysis</li>
-                        <li>Performance Dashboard</li>
-                    </ul>
-                </div>
-
-            </div>
-
-            <div class="home-action">
-                <a href="{% url 'login' %}" class="btn-primary">Go to Login</a>
-            </div>
-
+<body class="brand-site-body">
+  <main class="site-shell">
+    <header class="site-nav">
+      <a class="site-brand" href="{% url 'home' %}" aria-label="Merit home">
+        <span class="site-brand-mark" aria-hidden="true">✦</span><span class="site-brand-word">Merit</span>
+      </a>
+      <a class="site-nav-link" href="{% url 'login' %}">Sign in <span aria-hidden="true">→</span></a>
+    </header>
+    <section class="site-hero">
+      <div class="site-hero-copy">
+        <p class="site-eyebrow"><span></span> A considered way to manage assessment</p>
+        <h1 class="site-name">Merit</h1>
+        <p class="site-tagline">Examinations, under control.</p>
+        <p class="site-intro">A clear, dependable workspace for setting exams, supporting students and reviewing results.</p>
+        <div class="site-actions">
+          <a class="site-button site-button-primary" href="{% url 'login' %}">Sign in <span aria-hidden="true">→</span></a>
+          <a class="site-button site-button-secondary" href="{% url 'signup' %}">Create an account</a>
         </div>
-
-        <footer class="home-footer">
-            <p>&copy; 2026 Exam Management System</p>
-        </footer>
-    </main>
-
+        <p class="site-note">For teachers and students</p>
+      </div>
+      <div class="site-hero-art" aria-hidden="true">
+        <div class="paper-shadow"></div>
+        <div class="paper-card">
+          <div class="paper-top"><span>ASSESSMENT</span><span>01 / 04</span></div>
+          <div class="paper-line paper-line-title"></div><div class="paper-line paper-line-short"></div>
+          <div class="paper-rule"></div>
+          <div class="paper-question"><b>01</b><span><i></i><i></i><i></i><i></i></span></div>
+          <div class="paper-question"><b>02</b><span><i></i><i class="selected"></i><i></i><i></i></span></div>
+          <div class="paper-question"><b>03</b><span><i></i><i></i><i class="selected"></i><i></i></span></div>
+          <div class="paper-bottom"><span>MERIT</span><span class="paper-seal">✦</span></div>
+        </div>
+        <div class="hero-caption"><span class="caption-dot"></span>Every assessment, in its place</div>
+      </div>
+    </section>
+    <footer class="site-footer"><span>Merit</span><span>Assessment management, made clear.</span><span>© 2026</span></footer>
+  </main>
 </body>
 </html>

@@ -2,227 +2,164 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block page_title %}Dashboard{% endblock %} | Exam Management System</title>
-    <link rel="stylesheet" href="{% static 'css/basedashboard.css' %}">
-    {% block extra_css %}{% endblock %}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Meridian — A considered platform for assessment management">
+  <title>{% block page_title %}Dashboard{% endblock %} | Meridian</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/basedashboard.css' %}?v=42">
+  {% block extra_css %}{% endblock %}
+  <link rel="stylesheet" href="{% static 'css/premium.css' %}?v=2">
 </head>
 <body>
 
-    <div class="app-layout" id="appLayout">
+<div class="app-layout" id="appLayout">
 
-        <!-- ================= SIDEBAR (shared across all teacher pages) ================= -->
-        <aside class="sidebar">
-
-            <div class="sidebar-brand">
-                <div class="sidebar-logo" aria-hidden="true">
-                    <span class="sidebar-logo-mark">EMS</span>
-                </div>
-                <span class="sidebar-brand-name">Exam Management System</span>
-            </div>
-
-            <nav class="sidebar-nav" aria-label="Primary navigation">
-                <ul class="nav-list">
-
-                    <li class="nav-item">
-                        <a href="{% url 'teacher_dashboard' %}"
-                           class="nav-link{% if request.resolver_match.url_name == 'teacher_dashboard' %} active{% endif %}"
-                           {% if request.resolver_match.url_name == 'teacher_dashboard' %}aria-current="page"{% endif %}>
-                            <span class="nav-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.7"/><rect x="13" y="3" width="8" height="5" rx="2" stroke="currentColor" stroke-width="1.7"/><rect x="13" y="12" width="8" height="9" rx="2" stroke="currentColor" stroke-width="1.7"/><rect x="3" y="15" width="8" height="6" rx="2" stroke="currentColor" stroke-width="1.7"/></svg>
-                            </span>
-                            <span class="nav-text">Dashboard</span>
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a href="{% url 'subjects' %}"
-                           class="nav-link{% if request.resolver_match.url_name == 'subjects' %} active{% endif %}"
-                           {% if request.resolver_match.url_name == 'subjects' %}aria-current="page"{% endif %}>
-                            <span class="nav-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 5.5C4 4.67 4.67 4 5.5 4H14v16H5.5A1.5 1.5 0 0 1 4 18.5v-13Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
-                            </span>
-                            <span class="nav-text">Subjects</span>
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a href="{% url 'syllabus' %}" class="nav-link">
-                    
-                            <span class="nav-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 4h11l3 3v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 10h8M8 14h8M8 18h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-                            </span>
-                            <span class="nav-text">Syllabus</span>
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a href="{% url 'question_bank' %}" class="nav-link">
-                            <span class="nav-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H12v16H6.5A2.5 2.5 0 0 1 4 17.5v-11Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M20 6.5A2.5 2.5 0 0 0 17.5 4H12v16h5.5a2.5 2.5 0 0 0 2.5-2.5v-11Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
-                            </span>
-                            <span class="nav-text">Question Bank</span>
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a href="{% url 'ai_question_generator' %}" class="nav-link">
-                            <span class="nav-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 3v3M12 18v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M3 12h3M18 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.7"/></svg>
-                            </span>
-                            <span class="nav-text">AI Question Generator</span>
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a href="{% url 'create_test' %}" class="nav-link">
-                            <span class="nav-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="16" height="16" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-                            </span>
-                            <span class="nav-text">Create Test</span>
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a href="{% url 'scheduled_exams' %}" class="nav-link">
-                            <span class="nav-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3.5" y="5" width="17" height="15" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 9.5h17M8 3v3M16 3v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-                            </span>
-                            <span class="nav-text">Scheduled Exams</span>
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a href="{% url 'student_submissions' %}" class="nav-link">
-                            <span class="nav-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 6h13l3 3v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M3 9h17" stroke="currentColor" stroke-width="1.7"/></svg>
-                            </span>
-                            <span class="nav-text">Student Submissions</span>
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a href="{% url 'results' %}" class="nav-link">
-                            <span class="nav-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 12.5l2 2 4-4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/></svg>
-                            </span>
-                            <span class="nav-text">Results</span>
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a href="{% url 'analytics' %}" class="nav-link">
-                            <span class="nav-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 20V10M11 20V4M18 20v-7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-                            </span>
-                            <span class="nav-text">Analytics</span>
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a href="{% url 'students' %}" class="nav-link">
-                            <span class="nav-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="9" cy="8" r="3" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 20c.6-3.3 3.1-5.5 5.5-5.5s4.9 2.2 5.5 5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="17" cy="9" r="2.3" stroke="currentColor" stroke-width="1.7"/><path d="M15.7 14.8c1.9.4 3.5 2.1 3.9 4.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-                            </span>
-                            <span class="nav-text">Students</span>
-                        </a>
-                    </li>
-
-                </ul>
-
-                <ul class="nav-list nav-list-secondary">
-
-                    <li class="nav-item">
-                        <a href="{% url 'settings' %}" class="nav-link">
-                            <span class="nav-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.7"/><path d="M19.4 13.5c.1-.5.1-1 0-1.5l1.5-1.2-1.5-2.6-1.8.5a6.9 6.9 0 0 0-1.3-.8l-.3-1.9H10l-.3 1.9c-.5.2-.9.5-1.3.8l-1.8-.5-1.5 2.6L6.6 12c-.1.5-.1 1 0 1.5l-1.5 1.2 1.5 2.6 1.8-.5c.4.3.8.6 1.3.8l.3 1.9h4l.3-1.9c.5-.2.9-.5 1.3-.8l1.8.5 1.5-2.6-1.5-1.2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
-                            </span>
-                            <span class="nav-text">Settings</span>
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a href="{% url 'logout'%}" class="nav-link">
-                            <span class="nav-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 4H6.5A1.5 1.5 0 0 0 5 5.5v13A1.5 1.5 0 0 0 6.5 20H9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M15 16l4-4-4-4M19 12H9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                            </span>
-                            <span class="nav-text">Logout</span>
-                        </a>
-                    </li>
-
-                </ul>
-            </nav>
-
-        </aside>
-
-        <!-- ================= MAIN WRAPPER (navbar + content) ================= -->
-        <div class="main-wrapper">
-
-            <!-- ================= TOP NAVBAR (shared across all teacher pages) ================= -->
-            <header class="navbar">
-
-                <div class="navbar-left">
-                    <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar" aria-expanded="true" aria-controls="appLayout">
-                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-                    </button>
-                    <div class="navbar-titles">
-                        <h1 class="navbar-title">{% block navbar_title %}Dashboard{% endblock %}</h1>
-                        <span class="navbar-date">{% block navbar_date %}{% now "l, F j, Y" %}{% endblock %}</span>
-                    </div>
-                </div>
-
-                <div class="navbar-right">
-
-                    <button type="button" class="icon-button" aria-label="Notifications">
-                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 9a6 6 0 1 1 12 0c0 4 1.5 5.5 1.5 5.5H4.5S6 13 6 9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 18a2 2 0 0 0 4 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-                        <span class="notification-dot" aria-hidden="true"></span>
-                    </button>
-
-                    <div class="navbar-profile" id="navbarProfileMenu" style="position: relative; cursor: pointer;">
-                        <a href="{% url 'settings' %}" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit;">
-                            {% if request.user.profile_picture %}
-                                <img src="{{ request.user.profile_picture.url }}" alt="Profile" style="width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 2px solid #2563eb;">
-                            {% else %}
-                                <div class="profile-avatar" aria-hidden="true">{{ request.user.username|slice:":1"|upper }}</div>
-                            {% endif %}
-                            <span class="profile-name">{% block teacher_name %}{{ request.user.first_name|default:request.user.username }}{% endblock %}</span>
-                        </a>
-                    </div>
-
-                </div>
-
-            </header>
-
-            <!-- ================= PAGE CONTENT (overridden by each child page) ================= -->
-            <main class="page-content">
-                {% block content %}
-                {% endblock %}
-            </main>
-
-        </div>
-
+  <!-- ══ SIDEBAR ══════════════════════════════════════════════════════════ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo">
+        <span class="sidebar-logo-mark" aria-hidden="true">✦</span>
+      </div>
+      <span class="sidebar-brand-name">Meridian</span>
     </div>
 
-    {% block extra_js %}
-    <script>
-        (function () {
-            "use strict";
+    <nav class="sidebar-nav" aria-label="Main navigation">
+      <ul class="nav-list">
 
-            var toggleButton = document.getElementById("sidebarToggle");
-            var appLayout = document.getElementById("appLayout");
+        <li><a href="{% url 'teacher_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'teacher_dashboard' %}active{% endif %}">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg></span>
+          <span class="nav-text">Overview</span>
+        </a></li>
 
-            if (!toggleButton || !appLayout) {
-                return;
-            }
+        <li><a href="{% url 'scheduled_exams' %}" class="nav-link {% if request.resolver_match.url_name in 'scheduled_exams,create_test,edit_exam' %}active{% endif %}">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg></span>
+          <span class="nav-text">Exams</span>
+        </a></li>
 
-            toggleButton.addEventListener("click", function () {
-                var isCollapsed = appLayout.classList.toggle("sidebar-collapsed");
-                toggleButton.setAttribute("aria-expanded", String(!isCollapsed));
-            });
-        })();
-    </script>
-    {% endblock %}
+        <li><a href="{% url 'question_bank' %}" class="nav-link {% if request.resolver_match.url_name in 'question_bank,add_question,edit_question' %}active{% endif %}">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5A2.5 2.5 0 016.5 4H12v16H6.5A2.5 2.5 0 014 17.5v-11z"/><path d="M20 6.5A2.5 2.5 0 0017.5 4H12v16h5.5a2.5 2.5 0 002.5-2.5v-11z"/></svg></span>
+          <span class="nav-text">Question Bank</span>
+        </a></li>
 
+        <li><a href="{% url 'syllabus' %}" class="nav-link {% if request.resolver_match.url_name in 'syllabus,edit_syllabus' %}active{% endif %}">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg></span>
+          <span class="nav-text">Syllabus</span>
+        </a></li>
+
+        <li><a href="{% url 'subjects' %}" class="nav-link {% if request.resolver_match.url_name in 'subjects,edit_subject' %}active{% endif %}">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 015.5 4H14v16H5.5A1.5 1.5 0 014 18.5v-13z"/><path d="M14 4h4.5A1.5 1.5 0 0120 5.5v13a1.5 1.5 0 01-1.5 1.5H14"/></svg></span>
+          <span class="nav-text">Subjects</span>
+        </a></li>
+
+        <li><a href="{% url 'students' %}" class="nav-link {% if request.resolver_match.url_name == 'students' %}active{% endif %}">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3"/><path d="M3 21v-1a6 6 0 016-6h0a6 6 0 016 6v1"/><circle cx="18" cy="8" r="2.3"/><path d="M21 21v-1a4 4 0 00-3-3.87"/></svg></span>
+          <span class="nav-text">Students</span>
+        </a></li>
+
+        <li><a href="{% url 'student_submissions' %}" class="nav-link {% if request.resolver_match.url_name in 'student_submissions,teacher_submission_review' %}active{% endif %}">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h13l3 3v9a1 1 0 01-1 1H4a1 1 0 01-1-1V7a1 1 0 011-1z"/><path d="M3 9h17"/></svg></span>
+          <span class="nav-text">Submissions</span>
+        </a></li>
+
+        <li><a href="{% url 'results' %}" class="nav-link {% if request.resolver_match.url_name == 'results' %}active{% endif %}">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12.5l2 2 4-4.5"/><circle cx="12" cy="12" r="9"/></svg></span>
+          <span class="nav-text">Results</span>
+        </a></li>
+
+        <li><a href="{% url 'analytics' %}" class="nav-link {% if request.resolver_match.url_name == 'analytics' %}active{% endif %}">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M11 20V4M18 20v-7"/></svg></span>
+          <span class="nav-text">Analytics</span>
+        </a></li>
+
+        <li><a href="{% url 'ai_question_generator' %}" class="nav-link {% if request.resolver_match.url_name == 'ai_question_generator' %}active{% endif %}">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg></span>
+          <span class="nav-text">AI Generator</span>
+        </a></li>
+
+        <li><a href="{% url 'offline_exam_list' %}" class="nav-link {% if request.resolver_match.url_name in 'offline_exam_list,create_offline_exam,offline_exam_paper,upload_omr,review_omr_result' %}active{% endif %}">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h1M12 14h1M16 14h1M8 18h1M12 18h1M16 18h1"/></svg></span>
+          <span class="nav-text">Offline Exams</span>
+        </a></li>
+
+      </ul>
+
+      <ul class="nav-list nav-list-secondary">
+        <li><a href="{% url 'settings' %}" class="nav-link {% if request.resolver_match.url_name == 'settings' %}active{% endif %}">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06-.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></span>
+          <span class="nav-text">Settings</span>
+        </a></li>
+        <li><a href="{% url 'logout' %}" class="nav-link" style="color:var(--red)">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H6.5A1.5 1.5 0 005 5.5v13A1.5 1.5 0 006.5 20H9"/><path d="M15 16l4-4-4-4M19 12H9"/></svg></span>
+          <span class="nav-text">Logout</span>
+        </a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- ══ MAIN WRAPPER ══════════════════════════════════════════════════════ -->
+  <div class="main-wrapper">
+
+    <!-- Top Navbar -->
+    <header class="navbar">
+      <div class="navbar-left">
+        <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar" aria-expanded="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="navbar-titles">
+          <h1 class="navbar-title">{% block navbar_title %}Dashboard{% endblock %}</h1>
+          <span class="navbar-date">{% block navbar_date %}{% now "l, F j, Y" %}{% endblock %}</span>
+        </div>
+      </div>
+
+      <div class="navbar-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="search" placeholder="Search…" aria-label="Global search">
+      </div>
+
+      <div class="navbar-right">
+        <button class="icon-button" aria-label="Notifications">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 1112 0c0 4 1.5 5.5 1.5 5.5H4.5S6 13 6 9z"/><path d="M10.3 21a1.94 1.94 0 003.4 0"/></svg>
+          <span class="notification-dot" aria-hidden="true"></span>
+        </button>
+        <button class="icon-button" aria-label="Help">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3M12 17h.01"/></svg>
+        </button>
+        <a href="{% url 'settings' %}" class="navbar-profile" style="text-decoration:none">
+          <div class="profile-avatar">{% if request.user.profile_picture %}<img src="{{ request.user.profile_picture.url }}" alt="">{% else %}{{ request.user.username|slice:":1"|upper }}{% endif %}</div>
+          <div>
+            <div class="profile-name">{{ request.user.first_name|default:request.user.username }}</div>
+            <div style="font-size:.65rem;color:var(--txt-m)">Faculty</div>
+          </div>
+        </a>
+      </div>
+    </header>
+
+    <!-- Page Content -->
+    <main class="page-content" id="main-content">
+      {% if messages %}
+        {% for msg in messages %}
+          <div class="alert alert-{{ msg.tags }}" role="alert">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+{% block extra_js %}
+<script>
+(function(){
+  var btn=document.getElementById('sidebarToggle'),lay=document.getElementById('appLayout');
+  if(!btn||!lay)return;
+  btn.addEventListener('click',function(){
+    var c=lay.classList.toggle('sidebar-collapsed');
+    btn.setAttribute('aria-expanded',String(!c));
+  });
+})();
+</script>
+{% endblock %}
 </body>
 </html>

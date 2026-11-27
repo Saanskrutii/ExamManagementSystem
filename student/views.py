@@ -9,6 +9,7 @@ from django.contrib import messages
 
 from config.db import (
     subjects_collection,
+    syllabus_collection,
     exams_collection,
     questions_collection,
     attempts_collection,
@@ -242,6 +243,7 @@ def student_attempt_review(request, attempt_id):
 
     responses = attempt.get("responses", {})
     question_times = attempt.get("question_times", {})
+    flagged_questions = {str(qid) for qid in attempt.get("flagged_questions", [])}
     answer_review = []
 
     if exam_doc:
@@ -280,6 +282,7 @@ def student_attempt_review(request, attempt_id):
                 "correct_ans": correct_ans or "—",
                 "outcome": outcome,
                 "time_spent": time_spent,
+                "is_flagged": q_id_str in flagged_questions,
                 "option_a": q_doc.get("option_a", ""),
                 "option_b": q_doc.get("option_b", ""),
                 "option_c": q_doc.get("option_c", ""),
@@ -521,6 +524,18 @@ def submit_exam(request, exam_id):
         except Exception:
             proctor_violations = []
 
+        review_questions_raw = request.POST.get("review_questions_json", "[]")
+        try:
+            requested_review_ids = json.loads(review_questions_raw)
+            if not isinstance(requested_review_ids, list):
+                requested_review_ids = []
+        except Exception:
+            requested_review_ids = []
+        exam_question_ids = {str(qid) for qid in exam.get("question_ids", [])}
+        flagged_questions = list(dict.fromkeys(
+            str(qid) for qid in requested_review_ids if str(qid) in exam_question_ids
+        ))
+
         # Update attempt in MongoDB
         attempts_collection.update_one(
             {"_id": attempt["_id"]},
@@ -528,6 +543,7 @@ def submit_exam(request, exam_id):
                 "responses": student_responses,
                 "question_times": question_times,
                 "proctor_violations": proctor_violations,
+                "flagged_questions": flagged_questions,
                 "submitted_at": datetime.utcnow(),
                 "is_submitted": True
             }}
@@ -638,36 +654,36 @@ def exam_result(request, result_id):
 
 @login_required(login_url="login")
 def student_analytics(request):
-    """
-    AI-powered analytics for the student:
-    - Score improvement per exam across multiple attempts
-    - Weak / Strong topic identification via Gemini AI
-    - Study suggestions + YouTube links
-    """
+    """Build student analytics from saved scores and answers, without AI calls."""
     if request.user.role != "STUDENT":
         messages.error(request, "Access denied. Student portal only.")
         return redirect("login")
 
-    from bson import ObjectId
-    from teacher.services.ai_service import AIQuestionGeneratorService
+    from collections import defaultdict
 
-    ai_service = AIQuestionGeneratorService()
-
-    # ── 1. Fetch all submitted attempts for this student ─────────
+    # Fetch records in batches instead of querying once per attempt or question.
     all_attempts = list(
         attempts_collection.find(
             {"student_id": request.user.id, "is_submitted": True}
         ).sort("submitted_at", 1)
     )
 
-    # ── 2. Group attempts by exam → build improvement timeline ───
-    from collections import defaultdict
+    attempt_ids = [att["_id"] for att in all_attempts]
+    exam_ids = list({att.get("exam_id") for att in all_attempts if att.get("exam_id")})
+    result_docs = list(results_collection.find({"attempt_id": {"$in": attempt_ids}})) if attempt_ids else []
+    results_by_attempt = {str(doc.get("attempt_id")): doc for doc in result_docs}
+    exam_docs = list(exams_collection.find({"_id": {"$in": exam_ids}})) if exam_ids else []
+    exams_by_id = {str(doc["_id"]): doc for doc in exam_docs}
+    peer_results = list(results_collection.find({"exam_id": {"$in": exam_ids}})) if exam_ids else []
+    peer_scores = defaultdict(list)
+    for result_doc in peer_results:
+        peer_scores[str(result_doc.get("exam_id"))].append(float(result_doc.get("percentage", 0) or 0))
+
     exam_attempts_map = defaultdict(list)
     for att in all_attempts:
-        exam_id = att.get("exam_id")
-        res = results_collection.find_one({"attempt_id": att["_id"]})
+        res = results_by_attempt.get(str(att["_id"]))
         if res:
-            exam_attempts_map[str(exam_id)].append({
+            exam_attempts_map[str(att.get("exam_id"))].append({
                 "attempt_no": 0,  # filled below
                 "score": res.get("score", 0),
                 "total_marks": res.get("total_marks", 0),
@@ -676,57 +692,23 @@ def student_analytics(request):
                 "submitted_at": att.get("submitted_at"),
             })
 
-    # Build improvement data per exam + Peer Benchmarking
     improvement_data = []
     for exam_id_str, entries in exam_attempts_map.items():
         for idx, e in enumerate(entries):
             e["attempt_no"] = idx + 1
-        exam_obj_id = ObjectId(exam_id_str)
-        exam_doc = exams_collection.find_one({"_id": exam_obj_id})
+        exam_doc = exams_by_id.get(exam_id_str)
         exam_title = exam_doc.get("title", "Exam") if exam_doc else "Exam"
         first_pct = entries[0]["percentage"] if entries else 0
         last_pct  = entries[-1]["percentage"] if entries else 0
         improvement = round(last_pct - first_pct, 1)
 
-        # ── MongoDB $facet Aggregation Pipeline for Peer Benchmarking ──────
-        # Instead of fetching all results into Python and processing in-memory,
-        # we push the computation down to MongoDB using a $facet pipeline.
-        # This runs in O(log n) with the idx_results_exam_score compound index.
-        facet_pipeline = [
-            {"$match": {"exam_id": exam_obj_id}},
-            {
-                "$facet": {
-                    "stats": [
-                        {
-                            "$group": {
-                                "_id": None,
-                                "class_highest": {"$max": "$percentage"},
-                                "class_lowest":  {"$min": "$percentage"},
-                                "class_avg":     {"$avg": "$percentage"},
-                                "total_students": {"$sum": 1},
-                            }
-                        }
-                    ],
-                    "sorted_scores": [
-                        {"$sort": {"score": -1}},
-                        {"$project": {"percentage": 1, "_id": 0}},
-                    ],
-                }
-            },
-        ]
-        facet_result = list(results_collection.aggregate(facet_pipeline))
-        if facet_result and facet_result[0]["stats"]:
-            stats = facet_result[0]["stats"][0]
-            class_highest = round(stats.get("class_highest", last_pct), 1)
-            class_lowest  = round(stats.get("class_lowest",  last_pct), 1)
-            class_avg     = round(stats.get("class_avg",     last_pct), 1)
-            total_students_attempted = stats.get("total_students", 1)
-            # Compute rank from server-sorted scores list
-            sorted_scores = [s["percentage"] for s in facet_result[0]["sorted_scores"]]
-            student_rank  = next(
-                (i + 1 for i, p in enumerate(sorted_scores) if p <= last_pct),
-                total_students_attempted,
-            )
+        scores = sorted(peer_scores.get(exam_id_str, [last_pct]), reverse=True)
+        if scores:
+            class_highest = round(max(scores), 1)
+            class_lowest = round(min(scores), 1)
+            class_avg = round(sum(scores) / len(scores), 1)
+            total_students_attempted = len(scores)
+            student_rank = next((i + 1 for i, score in enumerate(scores) if score <= last_pct), len(scores))
         else:
             class_highest = last_pct
             class_lowest  = last_pct
@@ -748,67 +730,59 @@ def student_analytics(request):
             "total_students_attempted": total_students_attempted,
         })
 
-    # ── 3. Get most recent attempt → analyse wrong/correct Qs + Question Timers ───
-    ai_analysis = None
+    # Review the latest attempt with straightforward, reproducible calculations.
+    performance_analysis = None
     question_time_analysis = []
 
     if all_attempts:
         latest_att = all_attempts[-1]
-        exam_doc = exams_collection.find_one({"_id": latest_att.get("exam_id")})
+        exam_doc = exams_by_id.get(str(latest_att.get("exam_id")))
         exam_title = exam_doc.get("title", "Exam") if exam_doc else "Exam"
-
-        # Fetch subject name for context
-        subject_name = "General"
-        if exam_doc:
-            sub_doc = subjects_collection.find_one({"_id": exam_doc.get("subject_id")})
-            if sub_doc:
-                subject_name = sub_doc.get("name", "General")
-
-        # Classify questions as wrong / correct & attach question times
         responses = latest_att.get("responses", {})
         question_times = latest_att.get("question_times", {})
-        wrong_questions  = []
-        correct_questions = []
+        question_ids = exam_doc.get("question_ids", []) if exam_doc else []
+        question_docs = list(questions_collection.find({"_id": {"$in": question_ids}})) if question_ids else []
+        questions_by_id = {str(doc["_id"]): doc for doc in question_docs}
+        unit_ids = list({doc.get("unit_id") for doc in question_docs if doc.get("unit_id")})
+        unit_docs = list(syllabus_collection.find({"_id": {"$in": unit_ids}})) if unit_ids else []
+        units_by_id = {str(doc["_id"]): doc.get("title") or doc.get("name") for doc in unit_docs}
+        topic_scores = defaultdict(lambda: {"correct": 0, "total": 0})
+        for i, q_id in enumerate(question_ids, start=1):
+            q_id_str = str(q_id)
+            q_doc = questions_by_id.get(q_id_str)
+            if not q_doc:
+                continue
+            student_answer = responses.get(q_id_str, "")
+            correct_ans = q_doc.get("correct_answer", "")
+            q_type = q_doc.get("question_type", "MCQ")
+            time_secs = int(question_times.get(q_id_str, 0) or 0)
+            is_objective = q_type in ("MCQ", "TRUE_FALSE")
+            is_correct = is_objective and str(student_answer).strip().upper() == str(correct_ans).strip().upper()
+            if is_objective:
+                unit_id = q_doc.get("unit_id")
+                topic = units_by_id.get(str(unit_id), "Mixed syllabus") if unit_id else "Mixed syllabus"
+                topic_scores[topic]["total"] += 1
+                topic_scores[topic]["correct"] += int(is_correct)
+            question_time_analysis.append({
+                "number": i,
+                "question_text": q_doc.get("question_text", ""),
+                "question_type": q_type,
+                "time_spent": time_secs,
+                "is_correct": is_correct,
+                "is_scored": is_objective,
+            })
 
-        if exam_doc:
-            for i, q_id in enumerate(exam_doc.get("question_ids", []), start=1):
-                q_id_str = str(q_id)
-                q_doc = questions_collection.find_one({"_id": q_id})
-                if not q_doc:
-                    continue
-
-                student_answer = responses.get(q_id_str, "")
-                correct_ans = q_doc.get("correct_answer", "")
-                q_type      = q_doc.get("question_type", "MCQ")
-                time_secs   = int(question_times.get(q_id_str, 0))
-
-                is_correct = False
-                if q_type in ("MCQ", "TRUE_FALSE"):
-                    is_correct = str(student_answer).strip().upper() == str(correct_ans).strip().upper()
-
-                if is_correct:
-                    correct_questions.append(q_doc)
-                else:
-                    wrong_questions.append(q_doc)
-
-                question_time_analysis.append({
-                    "number": i,
-                    "question_text": q_doc.get("question_text", ""),
-                    "question_type": q_type,
-                    "time_spent": time_secs,
-                    "is_correct": is_correct,
-                })
-
-        # ── 4. Call Gemini AI ─────────────────────────────────────
-        try:
-            ai_analysis = ai_service.analyze_student_performance(
-                subject_name    = subject_name,
-                wrong_questions = wrong_questions,
-                correct_questions = correct_questions,
-                exam_title      = exam_title,
-            )
-        except Exception:
-            ai_analysis = None
+        weak_topics = []
+        strong_topics = []
+        for topic, counts in topic_scores.items():
+            accuracy = counts["correct"] / counts["total"] if counts["total"] else 0
+            (strong_topics if accuracy >= 0.7 else weak_topics).append(topic)
+        performance_analysis = {
+            "exam_title": exam_title,
+            "weak_topics": weak_topics,
+            "strong_topics": strong_topics,
+            "objective_count": sum(counts["total"] for counts in topic_scores.values()),
+        }
 
     import json
     chart_exams   = [d["exam_title"] for d in improvement_data]
@@ -817,7 +791,7 @@ def student_analytics(request):
 
     return render(request, "student_analytics.html", {
         "improvement_data": improvement_data,
-        "ai_analysis":      ai_analysis,
+        "performance_analysis": performance_analysis,
         "question_time_analysis": question_time_analysis,
         "chart_exams_json": json.dumps(chart_exams),
         "chart_scores_json": json.dumps(chart_scores),
@@ -978,7 +952,7 @@ def download_report_card(request, result_id):
     status = result_data['status']
     status_bg = colors.HexColor('#DCFCE7') if status == 'PASSED' else colors.HexColor('#FEE2E2')
     status_fg = colors.HexColor('#166534') if status == 'PASSED' else colors.HexColor('#991B1B')
-    status_text = "PASSED 🎉" if status == 'PASSED' else "FAILED 🏁"
+    status_text = "PASSED" if status == 'PASSED' else "FAILED"
 
     score_data = [
         [
@@ -1021,13 +995,13 @@ def download_report_card(request, result_id):
         outcome = q.get('outcome', '')
         if outcome == 'correct':
             st_color = colors.HexColor('#166534')
-            st_label = 'Correct ✅'
+            st_label = 'Correct'
         elif outcome == 'wrong':
             st_color = colors.HexColor('#991B1B')
-            st_label = 'Wrong ❌'
+            st_label = 'Wrong'
         elif outcome == 'skipped':
             st_color = colors.HexColor('#854D0E')
-            st_label = 'Skipped ⏭'
+            st_label = 'Skipped'
         else:
             st_color = colors.HexColor('#6D28D9')
             st_label = 'Descriptive'
@@ -1057,7 +1031,7 @@ def download_report_card(request, result_id):
 
     # 5. Footer
     footer_text = Paragraph(
-        "<font size=7.5 color='#94A3B8'>This is an official computer-generated exam report card issued by the Exam Management System. No physical signature required.</font>",
+        "<font size=7.5 color='#94A3B8'>This is an official computer-generated exam report card issued by Meridian. No physical signature required.</font>",
         ParagraphStyle('FooterText', alignment=1)
     )
     story.append(footer_text)

@@ -22,8 +22,8 @@ from .models import CustomUser
 
 
 def home(request):
-    """Landing page — public, no login required."""
-    return render(request, "home.html")
+    """Serve the combined Merit overview and sign-in page at the site root."""
+    return login_view(request)
 
 
 def login_view(request):

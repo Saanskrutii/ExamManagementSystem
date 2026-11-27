@@ -16,8 +16,8 @@
         margin-bottom: 32px;
     }
     .an-stat-card {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
+        background: var(--surface);
+        border: 1px solid var(--border);
         border-radius: 12px;
         padding: 20px 22px;
         box-shadow: 0 2px 8px rgba(15,23,42,.04);
@@ -30,14 +30,14 @@
         display: flex; align-items: center; justify-content: center;
         flex-shrink: 0;
     }
-    .icon-blue   { background: #eff6ff; color: #2563eb; }
-    .icon-purple { background: #f5f3ff; color: #7c3aed; }
-    .icon-green  { background: #f0fdf4; color: #16a34a; }
-    .icon-red    { background: #fef2f2; color: #dc2626; }
+    .icon-blue   { background: var(--blue-bg); color: var(--brand); }
+    .icon-purple { background: var(--amber-bg); color: var(--amber); }
+    .icon-green  { background: var(--green-bg); color: var(--green); }
+    .icon-red    { background: var(--red-bg); color: var(--red); }
 
-    .an-stat-label { font-size: 0.78rem; color: #64748b; font-weight: 600; display: block; }
-    .an-stat-value { font-size: 1.65rem; font-weight: 800; color: #0f172a; line-height: 1.1; display: block; }
-    .an-stat-sub   { font-size: 0.75rem; color: #94a3b8; margin-top: 2px; display: block; }
+    .an-stat-label { font-size: 0.78rem; color: var(--txt-m); font-weight: 600; display: block; }
+    .an-stat-value { font-size: 1.65rem; font-weight: 800; color: var(--txt); line-height: 1.1; display: block; }
+    .an-stat-sub   { font-size: 0.75rem; color: var(--txt-s); margin-top: 2px; display: block; }
 
     /* ── Charts Grid ── */
     .charts-grid {
@@ -54,8 +54,8 @@
     }
 
     .chart-card {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
+        background: var(--surface);
+        border: 1px solid var(--border);
         border-radius: 14px;
         padding: 24px;
         box-shadow: 0 4px 16px rgba(15,23,42,.05);
@@ -63,12 +63,12 @@
     .chart-card-title {
         font-size: 0.95rem;
         font-weight: 700;
-        color: #0f172a;
+        color: var(--txt);
         margin: 0 0 6px 0;
     }
     .chart-card-sub {
         font-size: 0.78rem;
-        color: #94a3b8;
+        color: var(--txt-s);
         margin-bottom: 20px;
     }
     .chart-wrap { position: relative; }
@@ -93,28 +93,29 @@
         text-align: center;
     }
     .gauge-pct {
-        font-size: 2rem; font-weight: 800; color: #0f172a; line-height: 1;
+        font-size: 2rem; font-weight: 800; color: var(--txt); line-height: 1;
     }
-    .gauge-sub { font-size: 0.72rem; color: #64748b; font-weight: 600; }
+    .gauge-sub { font-size: 0.72rem; color: var(--txt-m); font-weight: 600; }
     .gauge-pills {
         display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
     }
     .gauge-pill {
         display: flex; align-items: center; gap: 6px;
-        font-size: 0.82rem; font-weight: 600; color: #1e293b;
+        font-size: 0.82rem; font-weight: 600; color: var(--txt);
     }
     .pill-dot { width: 10px; height: 10px; border-radius: 50%; }
 
     /* ── No data state ── */
     .no-data {
         text-align: center; padding: 40px 20px;
-        color: #94a3b8; font-size: 0.88rem;
+        color: var(--txt-s); font-size: 0.88rem;
     }
     .no-data svg { width: 48px; height: 48px; margin-bottom: 10px; opacity: .35; display: block; margin-inline: auto; }
 </style>
 {% endblock %}
 
 {% block content %}
+<div class="teacher-analytics-page">
 
 <div class="page-heading">
     <h2 class="page-title">Analytics</h2>
@@ -175,7 +176,7 @@
 
     <!-- Pass vs Fail Donut -->
     <div class="chart-card">
-        <p class="chart-card-title">📊 Pass vs Fail Overview</p>
+        <p class="chart-card-title">Pass vs Fail Overview</p>
         <p class="chart-card-sub">Overall pass/fail breakdown across all exams</p>
         {% if total_attempts > 0 %}
         <div class="gauge-section">
@@ -187,8 +188,8 @@
                 </div>
             </div>
             <div class="gauge-pills">
-                <div class="gauge-pill"><div class="pill-dot" style="background:#22c55e;"></div>Passed ({{ total_passed }})</div>
-                <div class="gauge-pill"><div class="pill-dot" style="background:#ef4444;"></div>Failed ({{ total_failed }})</div>
+                <div class="gauge-pill"><div class="pill-dot" style="background:#426b57;"></div>Passed ({{ total_passed }})</div>
+                <div class="gauge-pill"><div class="pill-dot" style="background:#a4473f;"></div>Failed ({{ total_failed }})</div>
             </div>
         </div>
         {% else %}
@@ -201,7 +202,7 @@
 
     <!-- Question Type Donut -->
     <div class="chart-card">
-        <p class="chart-card-title">📝 Question Bank Breakdown</p>
+        <p class="chart-card-title">Question Bank Breakdown</p>
         <p class="chart-card-sub">Distribution of question types in your bank</p>
         <div class="chart-wrap" style="max-width:260px; margin:0 auto;">
             <canvas id="qtypeChart" width="260" height="260"></canvas>
@@ -213,7 +214,7 @@
 <!-- ── Row 2: Score Distribution Histogram ── -->
 <div class="charts-grid">
     <div class="chart-card">
-        <p class="chart-card-title">📈 Score Distribution</p>
+        <p class="chart-card-title">Score Distribution</p>
         <p class="chart-card-sub">How students are scoring across all exams (by percentage range)</p>
         <div class="chart-wrap">
             <canvas id="distributionChart" height="120"></canvas>
@@ -222,7 +223,7 @@
 
     <!-- Average Score per Exam Bar Chart -->
     <div class="chart-card">
-        <p class="chart-card-title">🏫 Average Score per Exam</p>
+        <p class="chart-card-title">Average Score per Exam</p>
         <p class="chart-card-sub">Mean student percentage score for each exam</p>
         {% if exam_labels_json != "[]" %}
         <div class="chart-wrap">
@@ -240,7 +241,7 @@
 <!-- ── Row 3: Passed vs Failed per Exam ── -->
 {% if exam_labels_json != "[]" %}
 <div class="chart-card" style="margin-bottom: 24px;">
-    <p class="chart-card-title">🎯 Pass vs Fail per Exam</p>
+    <p class="chart-card-title">Pass vs Fail per Exam</p>
     <p class="chart-card-sub">Number of students who passed and failed in each exam</p>
     <div class="chart-wrap">
         <canvas id="passedFailedChart" height="90"></canvas>
@@ -275,7 +276,7 @@
                 labels: ["Passed", "Failed"],
                 datasets: [{
                     data: [totalPassed, totalFailed],
-                    backgroundColor: ["#22c55e", "#ef4444"],
+                    backgroundColor: ["#426b57", "#a4473f"],
                     borderWidth: 0,
                     hoverOffset: 8,
                 }]
@@ -297,7 +298,7 @@
                 labels: qtypeLabels,
                 datasets: [{
                     data: qtypeData,
-                    backgroundColor: ["#6366f1", "#f59e0b", "#06b6d4"],
+                    backgroundColor: ["#294861", "#ad8951", "#7892a2"],
                     borderWidth: 0,
                     hoverOffset: 8,
                 }]
@@ -324,7 +325,7 @@
                 datasets: [{
                     label: "Students",
                     data: bucketData,
-                    backgroundColor: ["#ef4444", "#f97316", "#f59e0b", "#22c55e", "#16a34a"],
+                    backgroundColor: ["#a4473f", "#b1774c", "#ad8951", "#426b57", "#526f4f"],
                     borderRadius: 6,
                     borderSkipped: false,
                 }]
@@ -335,7 +336,7 @@
                     y: {
                         beginAtZero: true,
                         ticks: { stepSize: 1 },
-                        grid: { color: "#f1f5f9" }
+                        grid: { color: "#eae7e0" }
                     },
                     x: { grid: { display: false } }
                 }
@@ -353,7 +354,7 @@
                 datasets: [{
                     label: "Avg Score (%)",
                     data: avgScores,
-                    backgroundColor: "#6366f1",
+                    backgroundColor: "#294861",
                     borderRadius: 6,
                     borderSkipped: false,
                 }]
@@ -365,7 +366,7 @@
                         beginAtZero: true,
                         max: 100,
                         ticks: { callback: v => v + "%" },
-                        grid: { color: "#f1f5f9" }
+                        grid: { color: "#eae7e0" }
                     },
                     x: { grid: { display: false } }
                 }
@@ -384,14 +385,14 @@
                     {
                         label: "Passed",
                         data: passedCounts,
-                        backgroundColor: "#22c55e",
+                        backgroundColor: "#426b57",
                         borderRadius: 5,
                         borderSkipped: false,
                     },
                     {
                         label: "Failed",
                         data: failedCounts,
-                        backgroundColor: "#ef4444",
+                        backgroundColor: "#a4473f",
                         borderRadius: 5,
                         borderSkipped: false,
                     }
@@ -408,7 +409,7 @@
                     y: {
                         beginAtZero: true,
                         ticks: { stepSize: 1 },
-                        grid: { color: "#f1f5f9" }
+                        grid: { color: "#eae7e0" }
                     },
                     x: { grid: { display: false } }
                 }
@@ -416,5 +417,5 @@
         });
     }
 </script>
-
+</div>
 {% endblock %}

@@ -48,4 +48,7 @@ urlpatterns = [
     path("offline_exams/create/", views.create_offline_exam, name="create_offline_exam"),
     path("offline_exams/<str:exam_id>/paper/", views.offline_exam_paper, name="offline_exam_paper"),
     path("offline_exams/<str:exam_id>/upload_omr/", views.upload_omr, name="upload_omr"),
+    path("offline_exams/<str:exam_id>/review/<int:result_index>/", views.review_omr_result, name="review_omr_result"),
+    path("offline_exams/<str:exam_id>/omr/<int:result_index>/delete/", views.delete_omr_result, name="delete_omr_result"),
+    path("offline_exams/<str:exam_id>/omr/delete-pending/", views.clear_pending_omr_results, name="clear_pending_omr_results"),
 ]

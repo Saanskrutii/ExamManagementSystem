@@ -2,80 +2,180 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign In | Exam Management System</title>
-    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Sign in to Merit, an assessment management platform for teachers and students.">
+  <title>Sign In | Merit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/login.css' %}">
+  <link rel="stylesheet" href="{% static 'css/brand-site.css' %}?v=15">
 </head>
-<body>
+<body class="login-page">
 
-    <main class="auth-page">
-        <div class="auth-card">
-
-            <div class="auth-brand">
-                <div class="auth-logo" aria-hidden="true">
-                    <span class="auth-logo-mark">EMS</span>
-                </div>
-                <h1 class="auth-title">Exam Management System</h1>
-                <p class="auth-subtitle">Sign in to continue</p>
+<main class="auth-page">
+  <section class="auth-hero">
+    <div class="hero-content">
+      <div class="hero-copy">
+        <p class="auth-eyebrow">A considered way to manage assessment</p>
+        <h1 class="hero-title">Merit</h1>
+        <p class="hero-subtitle">Examinations, under control.</p>
+        <a class="hero-login-link" href="#sign-in">Sign in <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="hero-art">
+        <div class="workspace-carousel">
+        <button class="workspace-window-trigger" type="button" id="workspaceNextFromImage" aria-label="Show the next Merit workspace screen">
+        <div class="workspace-window" aria-hidden="true">
+          <div class="workspace-chrome"><span class="chrome-dots"><i></i><i></i><i></i></span><span>Merit · Assessment workspace</span><span class="chrome-control">•••</span></div>
+          <div class="workspace-body">
+            <div class="workspace-sidebar"><div class="workspace-mini-brand"><b>M</b><span>Merit</span></div><span class="nav-active">Overview</span><span>Exams</span><span>Question bank</span><span>Offline exam</span><span>Results</span></div>
+            <div class="workspace-main">
+              <div class="workspace-heading"><div><small>TEACHER WORKSPACE</small><h2>Assessment overview</h2></div><span class="workspace-avatar">S</span></div>
+              <div class="workspace-cards"><div><small>EXAMS</small><b>Set and manage</b><span class="mini-line wide"></span><span class="mini-line"></span></div><div><small>QUESTION BANK</small><b>Build your library</b><span class="mini-line wide"></span><span class="mini-line"></span></div><div><small>RESULTS</small><b>Review outcomes</b><span class="mini-line wide"></span><span class="mini-line"></span></div></div>
+              <div class="workspace-list"><div class="workspace-list-title">Recent activity <span>View all →</span></div><div><i></i><span>Mid-term assessment</span><small>Ready to review</small></div><div><i></i><span>Science question set</span><small>Recently updated</small></div></div>
             </div>
+          </div>
+        </div>
+        </button>
+        <div class="workspace-carousel-controls">
+          <button class="workspace-carousel-arrow" type="button" id="workspacePrevious" aria-label="Previous workspace screen">←</button>
+          <div class="workspace-dots" role="group" aria-label="Choose a Merit screen">
+            <button type="button" class="is-active" data-preview-slide="0" aria-label="Assessment overview" aria-pressed="true"></button>
+            <button type="button" data-preview-slide="1" aria-label="Exams" aria-pressed="false"></button>
+            <button type="button" data-preview-slide="2" aria-label="Question bank" aria-pressed="false"></button>
+            <button type="button" data-preview-slide="3" aria-label="Offline exam" aria-pressed="false"></button>
+            <button type="button" data-preview-slide="4" aria-label="Results" aria-pressed="false"></button>
+          </div>
+          <button class="workspace-carousel-arrow" type="button" id="workspaceNext" aria-label="Next workspace screen">→</button>
+        </div>
+        <p class="workspace-caption" id="workspaceCaption">Assessment overview · a considered workspace for every assessment</p>
+        </div>
+      </div>
+    </div>
+    <div class="auth-hero-foot">ASSESSMENT MANAGEMENT</div>
+  </section>
 
-            {# ── Display error messages (invalid login, etc.) ── #}
-            {% if form.non_field_errors %}
-                <div class="alert alert-error">
-                    {% for error in form.non_field_errors %}
-                        <p>{{ error }}</p>
-                    {% endfor %}
-                </div>
-            {% endif %}
+  <section class="auth-form-panel" id="sign-in">
+    <div class="auth-card">
+      <div class="auth-welcome">
+        <div class="auth-welcome-wordmark">Merit</div>
+        <p class="auth-eyebrow">BUILT FOR TEACHERS</p>
+        <h1 class="auth-title welcome-title">One place for every exam.</h1>
+        <p>Create assessments, prepare papers and review results in one organised workspace.</p>
+        <ul class="welcome-benefits">
+          <li>Create and schedule online exams</li>
+          <li>Generate printable papers and OMR sheets</li>
+          <li>Review submissions and publish results</li>
+        </ul>
+      </div>
+      <div class="auth-form-content">
+      <div class="auth-form-brand"><span class="auth-form-brand-mark" role="img" aria-label="Merit logo">✦</span></div>
+      <h2 class="auth-signin-heading">Sign in to your account</h2>
 
-            {# ── Display success/info messages (logged out, account created, etc.) ── #}
-            {% if messages %}
-                {% for message in messages %}
-                    <div class="alert alert-{{ message.tags }}">
-                        <p>{{ message }}</p>
-                    </div>
-                {% endfor %}
-            {% endif %}
+      {% if form.non_field_errors %}
+        <div class="alert alert-error">
+          {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+        </div>
+      {% endif %}
 
-            {# ── Login Form ── #}
-            {# csrf_token is REQUIRED — it prevents Cross-Site Request Forgery attacks #}
-            {# Without it, Django will reject the form submission with a 403 error #}
-            <form class="auth-form" action="{% url 'login' %}" method="post" novalidate>
-                {% csrf_token %}
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
 
-                <div class="form-group">
-                    <label for="username" class="form-label">Username</label>
-                    {{ form.username }}
-                    {% if form.username.errors %}
-                        <span class="form-error">{{ form.username.errors.0 }}</span>
-                    {% endif %}
-                </div>
+      <form class="auth-form" action="{% url 'login' %}" method="post" novalidate>
+        {% csrf_token %}
 
-                <div class="form-group">
-                    <label for="password" class="form-label">Password</label>
-                    {{ form.password }}
-                    {% if form.password.errors %}
-                        <span class="form-error">{{ form.password.errors.0 }}</span>
-                    {% endif %}
-                </div>
-
-                <button type="submit" class="btn-primary">
-                    Sign In
-                </button>
-
-            </form>
-
-            <div class="auth-switch">
-                <p>Don't have an account? <a href="{% url 'signup' %}" class="auth-switch-link">Sign Up</a></p>
-            </div>
-
+        <div class="form-group">
+          <label for="id_username" class="form-label">Username or email</label>
+          <input
+            type="text"
+            name="username"
+            id="id_username"
+            class="form-control"
+            placeholder="Enter your username or email"
+            autocomplete="username"
+            required
+          >
+          {% if form.username.errors %}
+            <span class="form-error">{{ form.username.errors.0 }}</span>
+          {% endif %}
         </div>
 
-        <footer class="auth-footer">
-            <p>&copy; 2026 Exam Management System</p>
-        </footer>
-    </main>
+        <div class="form-group">
+          <label for="id_password" class="form-label">Password</label>
+          <input
+            type="password"
+            name="password"
+            id="id_password"
+            class="form-control"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            required
+          >
+          {% if form.password.errors %}
+            <span class="form-error">{{ form.password.errors.0 }}</span>
+          {% endif %}
+        </div>
 
+        <button type="submit" id="loginBtn" class="btn-auth">
+          Sign In
+        </button>
+      </form>
+
+      <div class="auth-switch">
+        Don't have an account? <a href="{% url 'signup' %}">Create account</a>
+      </div>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<script>
+  // Add loading state to submit button
+  var form = document.querySelector('.auth-form');
+  var btn  = document.getElementById('loginBtn');
+  if (form && btn) {
+    form.addEventListener('submit', function() {
+      btn.disabled = true;
+      btn.textContent = 'Signing in…';
+    });
+  }
+
+  const workspaceSlides = [
+    { title: 'Assessment overview', eyebrow: 'TEACHER WORKSPACE', cards: ['EXAMS|Set and manage', 'QUESTION BANK|Build your library', 'RESULTS|Review outcomes'], rows: ['Mid-term assessment|Ready to review', 'Science question set|Recently updated'] },
+    { title: 'Exams', eyebrow: 'ASSESSMENT MANAGEMENT', cards: ['DRAFT|Shape an assessment', 'SCHEDULED|Plan an exam', 'PUBLISHED|Share with students'], rows: ['Create an exam|Choose questions and timing', 'Exam settings|Set access and instructions'] },
+    { title: 'Question bank', eyebrow: 'YOUR QUESTION LIBRARY', cards: ['SUBJECTS|Keep content organised', 'QUESTIONS|Build a reusable bank', 'AI GENERATOR|Draft with syllabus context'], rows: ['Browse questions|Filter by subject and topic', 'Add a question|Create or import content'] },
+    { title: 'Offline exam', eyebrow: 'PRINT AND ASSESS', cards: ['QUESTION PAPER|Prepare a printable paper', 'OMR SHEETS|Upload scanned responses', 'REVIEW|Resolve unclear readings'], rows: ['Generate paper|Select questions from your bank', 'Review sheets|Map students and finalize scores'] },
+    { title: 'Results', eyebrow: 'RESULTS AND REVIEW', cards: ['SUBMISSIONS|Review student work', 'SCORES|Check assessment outcomes', 'ANSWER SHEETS|Open responses for review'], rows: ['Review answers|Evaluate and give feedback', 'Finalize results|Publish confirmed scores'] }
+  ];
+  let activeWorkspaceSlide = 0;
+  function renderWorkspaceSlide(index) {
+    activeWorkspaceSlide = (index + workspaceSlides.length) % workspaceSlides.length;
+    const page = workspaceSlides[activeWorkspaceSlide];
+    document.querySelector('.workspace-heading small').textContent = page.eyebrow;
+    document.querySelector('.workspace-heading h2').textContent = page.title;
+    document.querySelector('.workspace-cards').innerHTML = page.cards.map(card => {
+      const parts = card.split('|');
+      return '<div><small>' + parts[0] + '</small><b>' + parts[1] + '</b><span class="mini-line wide"></span><span class="mini-line"></span></div>';
+    }).join('');
+    document.querySelector('.workspace-list').innerHTML = '<div class="workspace-list-title">Workspace <span>View all →</span></div>' +
+      page.rows.map(row => { const parts = row.split('|'); return '<div><i></i><span>' + parts[0] + '</span><small>' + parts[1] + '</small></div>'; }).join('');
+    document.querySelectorAll('.workspace-sidebar > span').forEach((item, i) => item.classList.toggle('nav-active', i === activeWorkspaceSlide));
+    document.querySelectorAll('[data-preview-slide]').forEach((button, i) => {
+      button.classList.toggle('is-active', i === activeWorkspaceSlide);
+      button.setAttribute('aria-pressed', i === activeWorkspaceSlide ? 'true' : 'false');
+    });
+    document.getElementById('workspaceCaption').textContent = page.title + ' · explore the Merit workspace';
+  }
+  document.querySelectorAll('[data-preview-slide]').forEach(button => button.addEventListener('click', () => renderWorkspaceSlide(Number(button.dataset.previewSlide))));
+  document.getElementById('workspacePrevious').addEventListener('click', () => renderWorkspaceSlide(activeWorkspaceSlide - 1));
+  document.getElementById('workspaceNext').addEventListener('click', () => renderWorkspaceSlide(activeWorkspaceSlide + 1));
+  document.getElementById('workspaceNextFromImage').addEventListener('click', () => renderWorkspaceSlide(activeWorkspaceSlide + 1));
+</script>
 </body>
 </html>

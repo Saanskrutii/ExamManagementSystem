@@ -106,6 +106,19 @@
             color: #854d0e;
             border-color: #fde047;
         }
+        .exam-footer-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin: 24px 0 8px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+        }
+        @media (max-width: 860px) {
+            .exam-container { grid-template-columns: 1fr; padding: 12px; }
+            .exam-container aside { position: static !important; top: auto !important; }
+            .question-card { padding: 18px; }
+            .exam-header-bar { flex-wrap: wrap; gap: 8px; }
+        }
         /* ── Anti-Cheat Proctoring Overlay ─────────────────────────── */
         .proctor-overlay {
             display: none;
@@ -245,7 +258,7 @@
 
     <!-- ── Anti-Cheat Proctoring Warning Overlay ─────────────────────── -->
     <div class="proctor-overlay" id="proctorOverlay">
-        <div class="proctor-icon">🚨</div>
+        <div class="proctor-icon">!</div>
         <h2>Suspicious Activity Detected</h2>
         <p id="proctorMessage">You have navigated away from this exam window. This incident has been logged and will be reported to your teacher.</p>
         <div class="proctor-count" id="proctorCount">1</div>
@@ -260,7 +273,7 @@
             <p>Are you sure you want to end and submit your exam attempt? You will not be able to change your answers after this.</p>
             <div class="modal-actions">
                 <button class="btn-cancel" onclick="closeSubmitModal()">Cancel, let me check</button>
-                <button class="btn-confirm" onclick="confirmSubmitExam()">Yes, Submit Exam 🚀</button>
+                <button class="btn-confirm" onclick="confirmSubmitExam()">Yes, Submit Exam </button>
             </div>
         </div>
     </div>
@@ -270,7 +283,7 @@
         <div>
             <h1 style="margin: 0; font-size: 1.25rem;">{{ exam.title }}</h1>
             <span style="font-size: 0.85rem; color: #94a3b8;">
-                🔒 Proctored Exam — Tab switching, copy-paste & right-click are monitored.
+                Proctored Exam — Tab switching, copy-paste & right-click are monitored.
                 <span class="proctor-warning-badge" id="warningBadge">⚠ 0 Violations</span>
             </span>
         </div>
@@ -286,6 +299,7 @@
                 {% csrf_token %}
                 <!-- Anti-cheat: violation log submitted alongside exam responses -->
                 <input type="hidden" id="proctorViolationsJson" name="proctor_violations_json" value="[]">
+                <input type="hidden" id="reviewQuestionsJson" name="review_questions_json" value="[]">
 
                 {% for q in questions %}
                     <div class="question-card" id="qCard_{{ forloop.counter }}" data-q-index="{{ forloop.counter }}" style="display:none;">
@@ -337,8 +351,8 @@
                         {% endif %}
 
                         <div style="display: flex; gap: 12px; margin-top: 24px; padding-top: 16px; border-top: 1px solid #e2e8f0;">
-                            <button type="button" class="btn-outline" style="color: #ca8a04; border-color: #fde047; background: #fef9c3; font-weight: 600;" onclick="toggleReview({{ forloop.counter }})">
-                                🚩 Flag / Mark for Review
+                            <button type="button" class="btn-outline" aria-pressed="false" style="color: #ca8a04; border-color: #fde047; background: #fef9c3; font-weight: 600;" onclick="toggleReview({{ forloop.counter }})">
+                                Flag / Mark for Review
                             </button>
                         </div>
 
@@ -353,6 +367,11 @@
                     <button type="button" class="btn-outline" id="prevBtn" onclick="navigate(-1)">← Previous</button>
                     <button type="button" class="btn-outline" id="nextBtn" onclick="navigate(1)">Next →</button>
                 </div>
+                <div class="exam-footer-actions">
+                    <button type="button" id="submitExamBtn" class="btn-primary" style="min-width: 220px; font-weight: 700; background: #ef4444; border-color: #ef4444;" onclick="openSubmitModal()">
+                        Submit Examination
+                    </button>
+                </div>
             </form>
         </main>
 
@@ -362,7 +381,7 @@
             
             <div class="palette-grid">
                 {% for q in questions %}
-                    <button type="button" class="palette-btn" id="palBtn_{{ forloop.counter }}" onclick="jumpTo({{ forloop.counter }})">{{ forloop.counter }}</button>
+                    <button type="button" class="palette-btn" id="palBtn_{{ forloop.counter }}" data-question-id="{{ q.id }}" onclick="jumpTo({{ forloop.counter }})">{{ forloop.counter }}</button>
                 {% endfor %}
             </div>
             
@@ -372,11 +391,6 @@
                 <div style="display: flex; align-items: center; gap: 8px;"><div style="width: 12px; height: 12px; border-radius: 3px; background: #fef08a; border: 1px solid #fde047;"></div> Marked for Review</div>
             </div>
 
-            <div style="margin-top: 24px; border-top: 1px solid #e2e8f0; padding-top: 16px;">
-                <button type="button" id="submitExamBtn" class="btn-primary" style="width: 100%; font-weight: 700; background: #ef4444; border-color: #ef4444;" onclick="openSubmitModal()">
-                    Submit Examination 🚀
-                </button>
-            </div>
         </aside>
     </div>
 
@@ -500,7 +514,12 @@
         function toggleReview(index) {
             var palBtn = document.getElementById("palBtn_" + index);
             if (palBtn) {
-                palBtn.classList.toggle("review");
+                var isFlagged = palBtn.classList.toggle("review");
+                var cardFlagButton = document.querySelector("#qCard_" + index + " button[onclick^='toggleReview']");
+                if (cardFlagButton) {
+                    cardFlagButton.setAttribute("aria-pressed", String(isFlagged));
+                    cardFlagButton.innerText = isFlagged ? "Marked for Review · Click to clear" : "Flag / Mark for Review";
+                }
             }
         }
 
@@ -508,6 +527,11 @@
             var jsonInput = document.getElementById("questionTimesJson");
             if (jsonInput) {
                 jsonInput.value = JSON.stringify(questionTimers);
+            }
+            var reviewInput = document.getElementById("reviewQuestionsJson");
+            if (reviewInput) {
+                reviewInput.value = JSON.stringify(Array.from(document.querySelectorAll(".palette-btn.review"))
+                    .map(function(button) { return button.dataset.questionId; }));
             }
         }
 
@@ -517,7 +541,7 @@
                 btn.disabled = true;
                 btn.style.opacity = "0.6";
                 btn.style.cursor = "not-allowed";
-                btn.innerText = "Submitting Exam... Please wait ⏳";
+                btn.innerText = "Submitting Exam... Please wait ";
             }
         }
 

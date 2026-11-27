@@ -16,6 +16,7 @@ WHY we DON'T just use raw HTML forms:
 
 from django import forms
 from django.contrib.auth import authenticate
+from django.db.models import Q
 from .models import CustomUser
 
 
@@ -26,7 +27,7 @@ class LoginForm(forms.Form):
     """
 
     username = forms.CharField(
-        max_length=150,
+        max_length=254,
         widget=forms.TextInput(attrs={
             "class": "form-input",
             "placeholder": "Enter your username",
@@ -58,9 +59,15 @@ class LoginForm(forms.Form):
         password = cleaned_data.get("password")
 
         if username and password:
-            # authenticate() checks credentials against the database
-            # Returns the user object if valid, None if invalid
+            # Accept the username used at signup, or the account email. Resolve
+            # case-insensitively, then authenticate with Django's real username.
             user = authenticate(username=username, password=password)
+            if user is None:
+                account = CustomUser.objects.filter(
+                    Q(username__iexact=username) | Q(email__iexact=username)
+                ).first()
+                if account:
+                    user = authenticate(username=account.get_username(), password=password)
 
             if user is None:
                 raise forms.ValidationError("Invalid username or password.")

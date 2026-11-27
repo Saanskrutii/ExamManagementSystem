@@ -4,9 +4,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block page_title %}Student Portal{% endblock %} | Exam Management System</title>
-    <link rel="stylesheet" href="{% static 'css/basedashboard.css' %}">
+    <title>{% block page_title %}Student Portal{% endblock %} | Meridian</title>
+    <link rel="stylesheet" href="{% static 'css/basedashboard.css' %}?v=42">
     {% block extra_css %}{% endblock %}
+    <link rel="stylesheet" href="{% static 'css/premium.css' %}?v=2">
 </head>
 <body>
 
@@ -17,9 +18,9 @@
 
             <div class="sidebar-brand">
                 <div class="sidebar-logo" aria-hidden="true">
-                    <span class="sidebar-logo-mark">EMS</span>
+                    <span class="sidebar-logo-mark" aria-hidden="true">✦</span>
                 </div>
-                <span class="sidebar-brand-name">Student Portal</span>
+                <span class="sidebar-brand-name">Meridian</span>
             </div>
 
             <nav class="sidebar-nav" aria-label="Primary navigation">

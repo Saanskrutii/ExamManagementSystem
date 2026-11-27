@@ -178,6 +178,44 @@
                 margin: 16mm 14mm;
             }
         }
+        .answer-sheet {
+            position: relative; width: 794px; height: 1123px; box-sizing: border-box;
+            margin: 24px auto; padding: 70px 42px; background: #fff; color: #111;
+            font-family: Arial, sans-serif; page-break-before: always; break-before: page;
+        }
+        /* SVG foreground marks still print when the browser omits CSS backgrounds. */
+        .registration-marker {
+            position: absolute;
+            display: block;
+            width: 8mm;
+            height: 8mm;
+            color: #000;
+            print-color-adjust: exact;
+            -webkit-print-color-adjust: exact;
+        }
+        .registration-marker rect { fill: #000000; shape-rendering: crispEdges; }
+        .marker-tl { left: 5mm; top: 5mm; } .marker-tr { right: 5mm; top: 5mm; }
+        .marker-br { right: 5mm; bottom: 5mm; } .marker-bl { left: 5mm; bottom: 5mm; }
+        .answer-grid { display: grid; grid-template-columns: repeat(5, 1fr); grid-auto-rows: 1fr; }
+        .answer-sheet > .answer-grid { position: absolute; top: 72mm; left: 12mm; right: 12mm; }
+        .roll-number-grid { position: absolute; top: 47mm; left: 27mm; right: 27mm; height: 25mm; display: grid; grid-template-columns: repeat(10, 1fr); font-size: 7pt; text-align: center; }
+        .roll-digit-column { display: grid; grid-template-rows: 10px repeat(10, 1fr); align-items: center; justify-items: center; }
+        .roll-digit-bubble { width: 3mm; height: 3mm; border: 1px solid #111; border-radius: 50%; box-sizing: border-box; }
+        .answer-row { display: flex; align-items: center; justify-content: space-between; font-size: 9pt; padding: 0 5px; }
+        .answer-bubbles { display: flex; gap: 7px; }
+        .answer-bubble { width: 17px; height: 17px; border: 1px solid #111; border-radius: 50%; display: inline-block; }
+        @media print {
+            .answer-sheet { width: 182mm; height: 257mm; margin: 0 auto; padding: 16mm 12mm 10mm; box-shadow: none; break-inside: avoid; }
+            .registration-marker { display: block !important; visibility: visible !important; opacity: 1 !important; }
+            .answer-grid { height: 195mm; }
+            .answer-bubble { width: 4mm; height: 4mm; }
+            .answer-bubbles { gap: 1mm; }
+            .answer-sheet > h2 { margin: 0 0 2mm !important; font-size: 16pt; line-height: 1.1; }
+            .answer-sheet > p { margin: 0 0 2mm !important; font-size: 8pt !important; line-height: 1.25; }
+            .answer-sheet > div:not(.roll-number-grid):not(.answer-grid) { margin: 0 !important; font-size: 8pt !important; }
+            .answer-sheet .roll-number-grid { top: 44mm; height: 32mm; }
+            .answer-sheet > .answer-grid { top: 76mm; height: 158mm !important; }
+        }
     </style>
 </head>
 <body>
@@ -185,12 +223,12 @@
     <!-- ── Screen-only action bar ── -->
     <div class="no-print">
         <div>
-            <h2>🖨️ Printable Question Paper Ready</h2>
+            <h2>Printable Question Paper Ready</h2>
             <p>Click "Print / Save as PDF" to download or print. Use Ctrl+P (Windows) or ⌘+P (Mac).</p>
         </div>
         <div style="display: flex; gap: 10px;">
-            <a href="{% url 'upload_omr' exam_id %}" class="omr-btn">📤 Upload OMR Sheets</a>
-            <button onclick="window.print()" class="print-btn">🖨️ Print / Save as PDF</button>
+            <a href="{% url 'upload_omr' exam_id %}" class="omr-btn">Upload OMR Sheets</a>
+            <button onclick="window.print()" class="print-btn">Print / Save as PDF</button>
         </div>
     </div>
 
@@ -202,7 +240,8 @@
             <div class="institution">Examination Management System</div>
             <div class="exam-title">{{ exam.title }}</div>
             <div class="subject">Subject: {{ exam.subject_name }}{% if exam.subject_code %} ({{ exam.subject_code }}){% endif %}
-                &nbsp;|&nbsp; Total Questions: {{ questions|length }}
+                &nbsp;|&nbsp; Questions: {{ questions|length }}
+                &nbsp;|&nbsp; Total Marks: {{ exam.total_marks }}
                 &nbsp;|&nbsp; Date: _______________</div>
         </div>
 
@@ -225,12 +264,12 @@
         <!-- Instructions -->
         {% if exam.instructions %}
         <div class="instructions-box">
-            <strong>📌 Instructions:</strong>
+            <strong>Instructions:</strong>
             {{ exam.instructions }}
         </div>
         {% else %}
         <div class="instructions-box">
-            <strong>📌 General Instructions:</strong>
+            <strong>General Instructions:</strong>
             All questions are compulsory. Read each question carefully before answering.
             For MCQ questions, fill in the bubble next to your chosen option.
             Use blue or black pen only.
@@ -275,11 +314,31 @@
 
         <!-- Footer -->
         <div class="paper-footer">
-            <span>📋 {{ exam.title }}</span>
+            <span>{{ exam.title }}</span>
             <span>— End of Paper —</span>
             <span>ExamMS | Confidential</span>
         </div>
 
+    </div>
+
+    <div class="answer-sheet">
+        <svg class="registration-marker marker-tl" viewBox="0 0 80 80" aria-hidden="true"><rect width="80" height="80"/></svg>
+        <svg class="registration-marker marker-tr" viewBox="0 0 80 80" aria-hidden="true"><rect width="80" height="80"/></svg>
+        <svg class="registration-marker marker-br" viewBox="0 0 80 80" aria-hidden="true"><rect width="80" height="80"/></svg>
+        <svg class="registration-marker marker-bl" viewBox="0 0 80 80" aria-hidden="true"><rect width="80" height="80"/></svg>
+        <h2 style="text-align:center;margin:0 0 8px">Answer Sheet</h2>
+        <p style="text-align:center;font-size:10pt;margin:0 0 18px">{{ exam.title }} · Use a dark pen. Fill one bubble per ID digit and per question. Options A–D run left to right.</p>
+        <div style="font-size:10pt;margin-bottom:16px">Student name: __________________ &nbsp; Roll number / PEN digits:</div>
+        <div class="roll-number-grid" aria-label="Roll number or PEN digits, one digit per column; fill one bubble for each digit and leave unused columns blank">
+            {% for column in "1234567890" %}
+            <div class="roll-digit-column"><strong>{{ forloop.counter }}</strong>{% for digit in "0123456789" %}<span style="display:flex;align-items:center;gap:1px;font-size:5pt;line-height:1"><i class="roll-digit-bubble"></i>{{ digit }}</span>{% endfor %}</div>
+            {% endfor %}
+        </div>
+        <div class="answer-grid" style="height:166mm">
+            {% for q in questions %}
+                <div class="answer-row"><strong>Q{{ q.number }}</strong><span class="answer-bubbles"><i class="answer-bubble"></i><i class="answer-bubble"></i><i class="answer-bubble"></i><i class="answer-bubble"></i></span></div>
+            {% endfor %}
+        </div>
     </div>
 
 </body>

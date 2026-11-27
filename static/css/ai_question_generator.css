@@ -11,7 +11,7 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
-  color: #1F2937;
+  color: var(--txt);
 }
 
 /* ---------- Header ---------- */
@@ -28,19 +28,19 @@
   font-size: 26px;
   font-weight: 700;
   letter-spacing: -0.02em;
-  color: #111827;
+  color: var(--txt);
 }
 
 .aiqg-subtitle {
   margin: 6px 0 0;
   font-size: 14px;
-  color: #6B7280;
+  color: var(--txt-m);
 }
 
 /* ---------- Form Card ---------- */
 .aiqg-form-card {
-  background: #FFFFFF;
-  border: 1px solid #E5E7EB;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 16px;
   padding: 24px;
   box-shadow: 0 1px 2px rgba(16, 24, 40, 0.03), 0 8px 24px rgba(16, 24, 40, 0.03);
@@ -65,7 +65,7 @@
 .aiqg-label {
   font-size: 13px;
   font-weight: 600;
-  color: #374151;
+  color: var(--txt-m);
 }
 
 .aiqg-select-wrap {
@@ -76,13 +76,13 @@
   width: 100%;
   appearance: none;
   -webkit-appearance: none;
-  background: #F9FAFB;
-  border: 1px solid #E5E7EB;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
   border-radius: 9px;
   padding: 11px 34px 11px 14px;
   font-size: 13.5px;
   font-weight: 500;
-  color: #374151;
+  color: var(--txt-m);
   cursor: pointer;
   transition: border-color 0.15s ease, background 0.15s ease;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6' fill='none'><path d='M1 1L5 5L9 1' stroke='%236B7280' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/></svg>");
@@ -91,35 +91,35 @@
 }
 
 .aiqg-select:hover {
-  border-color: #C7D2FE;
-  background-color: #FFFFFF;
+  border-color: var(--blue-b);
+  background-color: var(--surface);
 }
 
 .aiqg-select:focus {
   outline: none;
-  border-color: #4F46E5;
+  border-color: var(--brand);
   box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
 }
 
 .aiqg-input {
   width: 100%;
-  background: #F9FAFB;
-  border: 1px solid #E5E7EB;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
   border-radius: 9px;
   padding: 11px 14px;
   font-size: 13.5px;
-  color: #374151;
+  color: var(--txt-m);
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 
 .aiqg-input::placeholder {
-  color: #9CA3AF;
+  color: var(--txt-s);
 }
 
 .aiqg-input:focus {
   outline: none;
-  border-color: #4F46E5;
-  background: #FFFFFF;
+  border-color: var(--brand);
+  background: var(--surface);
   box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
 }
 
@@ -129,15 +129,15 @@
   justify-content: flex-end;
   margin-top: 24px;
   padding-top: 20px;
-  border-top: 1px solid #F1F2F4;
+  border-top: 1px solid var(--border-2);
 }
 
 .aiqg-btn-generate {
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  background: linear-gradient(135deg, #4F46E5, #6366F1);
-  color: #FFFFFF;
+  background: linear-gradient(135deg, var(--brand), var(--brand));
+  color: var(--surface);
   border: none;
   padding: 12px 24px;
   border-radius: 10px;
@@ -174,14 +174,14 @@
   margin: 0;
   font-size: 17px;
   font-weight: 700;
-  color: #111827;
+  color: var(--txt);
 }
 
 .aiqg-results-count {
   font-size: 13px;
   font-weight: 600;
-  color: #6B7280;
-  background: #F3F4F6;
+  color: var(--txt-m);
+  background: var(--surface-2);
   padding: 5px 12px;
   border-radius: 999px;
 }
@@ -196,8 +196,8 @@
 .aiqg-question-card {
   display: flex;
   flex-direction: column;
-  background: #FFFFFF;
-  border: 1px solid #E5E7EB;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 14px;
   padding: 20px;
   box-shadow: 0 1px 2px rgba(16, 24, 40, 0.03);
@@ -219,14 +219,14 @@
 .aiqg-card-type {
   font-size: 12.5px;
   font-weight: 600;
-  color: #4B5563;
+  color: var(--txt-m);
 }
 
 .aiqg-question-text {
   margin: 0 0 18px;
   font-size: 14.5px;
   line-height: 1.55;
-  color: #1F2937;
+  color: var(--txt);
   font-weight: 500;
   flex: 1;
 }
@@ -251,18 +251,18 @@
 }
 
 .aiqg-badge-easy {
-  background: #ECFDF3;
-  color: #027A48;
+  background: var(--green-bg);
+  color: var(--green);
 }
 
 .aiqg-badge-medium {
-  background: #FFFAEB;
-  color: #B54708;
+  background: var(--amber-bg);
+  color: var(--amber);
 }
 
 .aiqg-badge-hard {
-  background: #FEF3F2;
-  color: #B42318;
+  background: var(--red-bg);
+  color: var(--red);
 }
 
 /* Card Actions */
@@ -270,7 +270,7 @@
   display: flex;
   gap: 8px;
   padding-top: 14px;
-  border-top: 1px solid #F1F2F4;
+  border-top: 1px solid var(--border-2);
 }
 
 .aiqg-action-btn {
@@ -281,9 +281,9 @@
   justify-content: center;
   padding: 8px 10px;
   border-radius: 8px;
-  border: 1px solid #E5E7EB;
-  background: #FFFFFF;
-  color: #4B5563;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--txt-m);
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
@@ -291,15 +291,15 @@
 }
 
 .aiqg-action-btn:hover {
-  background: #F5F6FF;
-  border-color: #C7D2FE;
-  color: #4338CA;
+  background: var(--surface-2);
+  border-color: var(--blue-b);
+  color: var(--brand);
 }
 
 .aiqg-action-regenerate:hover {
-  background: #EEF2FF;
-  border-color: #A5B4FC;
-  color: #4338CA;
+  background: var(--blue-bg);
+  border-color: var(--blue-b);
+  color: var(--brand);
 }
 
 /* ---------- Responsive ---------- */

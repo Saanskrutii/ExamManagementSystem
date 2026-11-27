@@ -21,6 +21,7 @@ from .utils import extract_syllabus_from_pdf
 from .validators import validate_teacher_subject_access, validate_teacher_unit_access, sanitize_input_string, get_user_id_variants
 from .decorators import require_teacher_subject_access, require_subject_access
 from .services.ai_service import AIQuestionGeneratorService
+from .services.omr_service import read_bubbles, read_roll_number, score_answers, OMRProcessingError, opencv_available
 
 
 # ── Plagiarism Detection Helper ───────────────────────────────────────────────
@@ -68,10 +69,10 @@ def _tfidf_cosine_similarity(text_a: str, text_b: str) -> float:
     return dot / (norm_a * norm_b)
 
 
-def compute_plagiarism_score(student_answer: str, question_id_str: str, current_attempt_id) -> dict:
+def compute_plagiarism_score(student_answer: str, question_id_str: str, current_attempt_id, exam_id) -> dict:
     """
-    Compares student_answer against ALL other submitted descriptive answers
-    for the same question across the same exam.
+    Estimates similarity against other submitted answers to the same question
+    in the same exam. This is a review signal, not a plagiarism verdict.
 
     Returns:
         {
@@ -86,6 +87,7 @@ def compute_plagiarism_score(student_answer: str, question_id_str: str, current_
     # Fetch all OTHER submitted attempts that have a response for this question
     other_attempts = attempts_collection.find({
         "_id": {"$ne": current_attempt_id},
+        "exam_id": exam_id,
         "is_submitted": True,
         f"responses.{question_id_str}": {"$exists": True, "$ne": ""}
     }, {"responses": 1, "student_id": 1})
@@ -140,6 +142,15 @@ def get_teacher_subjects_query(user):
         ],
         "is_deleted": {"$ne": True}
     }
+
+
+def can_manage_offline_exam(user, exam_doc):
+    if is_admin_or_superuser(user):
+        return True
+    if user.role != "TEACHER" or not exam_doc:
+        return False
+    query = {"_id": exam_doc.get("subject_id"), **get_teacher_subjects_query(user)}
+    return subjects_collection.find_one(query, {"_id": 1}) is not None
 
 
 @login_required(login_url="login")
@@ -324,7 +335,7 @@ def join_subject(request):
             {"_id": sub_doc["_id"]},
             {"$addToSet": {"co_teachers": request.user.id}}
         )
-        messages.success(request, f"🎉 Success! You joined subject '{sub_doc['name']}' ({sub_doc['code']}) as a Co-Teacher.")
+        messages.success(request, f"Success! You joined subject '{sub_doc['name']}' ({sub_doc['code']}) as a Co-Teacher.")
     return redirect("subjects")
 
 
@@ -884,7 +895,14 @@ def ai_question_generator(request):
             custom_prompt=custom_prompt,
         )
 
-        messages.success(request, f"Generated {len(generated_questions)} questions! Review and save them below.")
+        if ai_service.used_fallback:
+            messages.warning(
+                request,
+                "The local AI model did not respond in time, so basic fallback questions were shown. "
+                "Try a smaller batch or retry when Ollama is ready.",
+            )
+        else:
+            messages.success(request, f"Generated {len(generated_questions)} questions! Review and save them below.")
 
     # Fetch available units for selected subject (or first subject) to populate unit dropdown
     user_units = []
@@ -1289,7 +1307,16 @@ def student_submissions(request):
                     "is_submitted": is_submitted,
                 })
 
-    return render(request, "student_submissions.html", {"submissions": submissions})
+    total_submissions = sum(1 for submission in submissions if submission["is_submitted"])
+    passed_count = sum(1 for submission in submissions if submission["status"] == "PASSED")
+    failed_count = sum(1 for submission in submissions if submission["status"] == "FAILED")
+
+    return render(request, "student_submissions.html", {
+        "submissions": submissions,
+        "total_submissions": total_submissions,
+        "passed_count": passed_count,
+        "failed_count": failed_count,
+    })
 
 
 @login_required(login_url="login")
@@ -1329,6 +1356,7 @@ def teacher_submission_review(request, attempt_id):
 
     responses = attempt.get("responses", {})
     question_times = attempt.get("question_times", {})
+    flagged_questions = {str(qid) for qid in attempt.get("flagged_questions", [])}
     answer_review = []
 
     if exam_doc:
@@ -1367,6 +1395,7 @@ def teacher_submission_review(request, attempt_id):
                 "correct_ans": correct_ans or "—",
                 "outcome": outcome,
                 "time_spent": time_spent,
+                "is_flagged": q_id_str in flagged_questions,
                 "option_a": q_doc.get("option_a", ""),
                 "option_b": q_doc.get("option_b", ""),
                 "option_c": q_doc.get("option_c", ""),
@@ -1496,6 +1525,7 @@ def teacher_submission_review(request, attempt_id):
 
     responses = attempt.get("responses", {})
     question_times = attempt.get("question_times", {})
+    flagged_questions = {str(qid) for qid in attempt.get("flagged_questions", [])}
     descriptive_marks_awarded = attempt.get("descriptive_marks", {})  # previously saved by teacher
     answer_review = []
 
@@ -1528,7 +1558,7 @@ def teacher_submission_review(request, attempt_id):
             # ── Plagiarism check for descriptive answers ───────────────────
             plagiarism = {"pct": 0, "matched_student": None, "level": "low"}
             if q_type == "DESCRIPTIVE" and student_ans and student_ans != "—":
-                plagiarism = compute_plagiarism_score(student_ans, q_id_str, att_obj_id)
+                plagiarism = compute_plagiarism_score(student_ans, q_id_str, att_obj_id, attempt.get("exam_id"))
 
             answer_review.append({
                 "number": i,
@@ -1541,6 +1571,7 @@ def teacher_submission_review(request, attempt_id):
                 "correct_ans": correct_ans or "—",
                 "outcome": outcome,
                 "time_spent": time_spent,
+                "is_flagged": q_id_str in flagged_questions,
                 "option_a": q_doc.get("option_a", ""),
                 "option_b": q_doc.get("option_b", ""),
                 "option_c": q_doc.get("option_c", ""),
@@ -1649,7 +1680,38 @@ def results(request):
             "failed_count": failed_count,
         })
 
-    return render(request, "results.html", {"exam_results": exam_results})
+    offline_exam_query = {} if is_admin_or_superuser(request.user) else {"subject_id": {"$in": user_sub_ids}}
+    offline_results = []
+    for offline_exam in offline_exams_collection.find(offline_exam_query).sort("created_at", -1):
+        subject = subjects_collection.find_one({"_id": offline_exam.get("subject_id")})
+        for omr_result in offline_exam.get("omr_results", []):
+            if not omr_result.get("finalized"):
+                continue
+            student_id = omr_result.get("student_id")
+            if not student_id:
+                continue
+            try:
+                lookup_id = ObjectId(student_id) if isinstance(student_id, str) else student_id
+            except Exception:
+                lookup_id = student_id
+            student_user = User.objects.filter(pk=lookup_id).first()
+            if not student_user:
+                continue
+            offline_results.append({
+                "exam_title": offline_exam.get("title", "Offline Exam"),
+                "subject_name": subject.get("name", "—") if subject else "—",
+                "student_name": student_user.get_full_name() or student_user.username,
+                "roll_number": omr_result.get("roll_number", ""),
+                "score": omr_result.get("score", 0),
+                "total": omr_result.get("total", 0),
+                "percentage": omr_result.get("percentage", 0),
+                "status": omr_result.get("status", "FAILED"),
+            })
+
+    return render(request, "results.html", {
+        "exam_results": exam_results,
+        "offline_results": offline_results,
+    })
 
 
 @login_required(login_url="login")
@@ -1664,8 +1726,9 @@ def analytics(request):
     # ── Top-level metrics ────────────────────────────────────────
     total_exams    = len(teacher_exams)
     total_attempts = attempts_collection.count_documents({"exam_id": {"$in": teacher_exam_ids}, "is_submitted": True})
-    total_passed   = results_collection.count_documents({"exam_id": {"$in": teacher_exam_ids}, "status": "PASSED"})
-    total_failed   = results_collection.count_documents({"exam_id": {"$in": teacher_exam_ids}, "status": "FAILED"})
+    all_results = list(results_collection.find({"exam_id": {"$in": teacher_exam_ids}})) if teacher_exam_ids else []
+    total_passed   = sum(1 for result in all_results if result.get("status") == "PASSED")
+    total_failed   = sum(1 for result in all_results if result.get("status") == "FAILED")
     pass_rate      = round(total_passed / total_attempts * 100, 1) if total_attempts > 0 else 0
 
     # ── Per-exam data for bar chart ──────────────────────────────
@@ -1674,8 +1737,12 @@ def analytics(request):
     passed_counts    = []
     failed_counts    = []
 
+    results_by_exam = {}
+    for result in all_results:
+        results_by_exam.setdefault(str(result.get("exam_id")), []).append(result)
+
     for exam in teacher_exams:
-        exam_results = list(results_collection.find({"exam_id": exam["_id"]}))
+        exam_results = results_by_exam.get(str(exam["_id"]), [])
         if not exam_results:
             continue
         exam_labels.append(exam.get("title", "Untitled"))
@@ -1691,7 +1758,6 @@ def analytics(request):
     descriptive_count= questions_collection.count_documents({**q_query, "question_type": "DESCRIPTIVE"})
 
     # ── Score distribution buckets (histogram) ───────────────────
-    all_results   = list(results_collection.find({"exam_id": {"$in": teacher_exam_ids}}))
     buckets       = [0, 0, 0, 0, 0]   # 0-20, 21-40, 41-60, 61-80, 81-100
     for r in all_results:
         pct = r.get("percentage", 0)
@@ -1915,9 +1981,42 @@ def edit_exam(request, exam_id):
 # OFFLINE OMR EXAM SYSTEM
 # ═══════════════════════════════════════════════════════════════════════════════
 
+def _find_student_by_roll_or_pen(identifier):
+    """Return a unique student whose roll number or PEN matches the scanned value.
+
+    Numeric OMR bubbles can represent the digits of identifiers such as PEN-889920,
+    so compare a digits-only scan with the numeric portion of stored IDs as well.
+    """
+    normalized = re.sub(r"[^a-z0-9]", "", str(identifier or "").casefold())
+    if not normalized or normalized == "unknown":
+        return None, "unmatched"
+
+    from django.contrib.auth import get_user_model
+    User = get_user_model()
+    matches = {}
+    for student in User.objects.filter(role="STUDENT"):
+        candidates = (student.roll_number, student.pen)
+        matched = False
+        for value in candidates:
+            candidate = str(value or "")
+            candidate_normalized = re.sub(r"[^a-z0-9]", "", candidate.casefold())
+            candidate_digits = re.sub(r"\D", "", candidate)
+            if candidate_normalized == normalized or (normalized.isdigit() and candidate_digits == normalized):
+                matched = True
+                break
+        if matched:
+            matches[str(student.pk)] = student
+    if len(matches) == 1:
+        return next(iter(matches.values())), "matched"
+    return None, "ambiguous" if matches else "unmatched"
+
+
 @login_required(login_url="login")
 def offline_exam_list(request):
     """Lists all offline exams created by this teacher."""
+    if request.user.role not in {"TEACHER", "ADMIN"} and not request.user.is_superuser:
+        messages.error(request, "Teacher access is required for offline exams.")
+        return redirect("student_dashboard")
     sub_query = get_teacher_subjects_query(request.user)
     teacher_subject_ids = [s["_id"] for s in subjects_collection.find(sub_query, {"_id": 1})]
 
@@ -1931,6 +2030,7 @@ def offline_exam_list(request):
         e["id"] = str(e["_id"])
         e["subject_name"] = sub.get("name", "—") if sub else "—"
         e["question_count"] = len(e.get("question_ids", []))
+        e["finalized_omr_count"] = sum(1 for result in e.get("omr_results", []) if result.get("finalized"))
         exams.append(e)
 
     return render(request, "offline_exam_list.html", {"exams": exams})
@@ -1942,6 +2042,9 @@ def create_offline_exam(request):
     Teacher selects subject, title, instructions, and picks questions
     from the question bank to form a printable offline exam paper.
     """
+    if request.user.role not in {"TEACHER", "ADMIN"} and not request.user.is_superuser:
+        messages.error(request, "Teacher access is required to create offline exams.")
+        return redirect("student_dashboard")
     sub_query = get_teacher_subjects_query(request.user)
     teacher_subjects = list(subjects_collection.find(sub_query))
     for s in teacher_subjects:
@@ -1963,11 +2066,33 @@ def create_offline_exam(request):
                 messages.error(request, "Invalid subject or question selection.")
                 return redirect("create_offline_exam")
 
+            accessible_subject_ids = {s["_id"] for s in teacher_subjects}
+            if subject_obj_id not in accessible_subject_ids:
+                messages.error(request, "You do not have access to the selected subject.")
+                return redirect("create_offline_exam")
+            if len(set(q_obj_ids)) != len(q_obj_ids):
+                messages.error(request, "Please select each question only once.")
+                return redirect("create_offline_exam")
+            if len(q_obj_ids) > 100:
+                messages.error(request, "An OMR answer sheet supports up to 100 questions.")
+                return redirect("create_offline_exam")
+
+            selected_questions = list(questions_collection.find({
+                "_id": {"$in": q_obj_ids},
+                "subject_id": subject_obj_id,
+                "question_type": "MCQ",
+                "is_deleted": {"$ne": True},
+            }))
+            if len(selected_questions) != len(q_obj_ids):
+                messages.error(request, "Offline OMR papers currently support multiple-choice questions only. Select valid MCQs from this subject.")
+                return redirect("create_offline_exam")
+
             answer_key = {}
-            for qid in q_obj_ids:
-                qdoc = questions_collection.find_one({"_id": qid})
-                if qdoc:
-                    answer_key[str(qid)] = qdoc.get("correct_answer", "")
+            question_marks = {}
+            for qdoc in selected_questions:
+                qid = qdoc["_id"]
+                answer_key[str(qid)] = str(qdoc.get("correct_answer", "")).strip().upper()
+                question_marks[str(qid)] = max(1, int(qdoc.get("marks", 1)))
 
             offline_exam_doc = {
                 "title": title,
@@ -1975,6 +2100,8 @@ def create_offline_exam(request):
                 "subject_id": subject_obj_id,
                 "question_ids": q_obj_ids,
                 "answer_key": answer_key,
+                "question_marks": question_marks,
+                "total_marks": sum(question_marks.values()),
                 "created_by_id": request.user.id,
                 "created_at": datetime.utcnow(),
                 "omr_results": [],
@@ -1985,10 +2112,11 @@ def create_offline_exam(request):
 
     sub_ids = [s["_id"] for s in teacher_subjects]
     all_questions = list(questions_collection.find(
-        {"subject_id": {"$in": sub_ids}, "is_deleted": {"$ne": True}}
+        {"subject_id": {"$in": sub_ids}, "question_type": "MCQ", "is_deleted": {"$ne": True}}
     ))
     for q in all_questions:
         q["id"] = str(q["_id"])
+        q["subject_id_str"] = str(q.get("subject_id"))
         sub = subjects_collection.find_one({"_id": q.get("subject_id")})
         q["subject_name"] = sub.get("name", "—") if sub else "—"
 
@@ -2013,17 +2141,24 @@ def offline_exam_paper(request, exam_id):
     if not exam_doc:
         messages.error(request, "Offline exam not found.")
         return redirect("offline_exam_list")
+    if not can_manage_offline_exam(request.user, exam_doc):
+        messages.error(request, "Access denied to this offline exam.")
+        return redirect("offline_exam_list")
 
     sub = subjects_collection.find_one({"_id": exam_doc.get("subject_id")})
     exam_doc["subject_name"] = sub.get("name", "—") if sub else "—"
     exam_doc["subject_code"] = sub.get("code", "") if sub else ""
 
     questions = []
+    total_marks = 0
     for i, qid in enumerate(exam_doc.get("question_ids", []), start=1):
         q = questions_collection.find_one({"_id": qid})
         if q:
             q["number"] = i
+            q["marks"] = int(exam_doc.get("question_marks", {}).get(str(qid), q.get("marks", 1)))
+            total_marks += q["marks"]
             questions.append(q)
+    exam_doc["total_marks"] = total_marks
 
     return render(request, "offline_exam_paper.html", {
         "exam": exam_doc,
@@ -2035,14 +2170,8 @@ def offline_exam_paper(request, exam_id):
 @login_required(login_url="login")
 def upload_omr(request, exam_id):
     """
-    Teacher uploads scanned OMR sheet image(s).
-    Uses LLaVA (vision model) via Ollama to:
-      1. Read the student Roll Number / PEN from the sheet header.
-      2. Detect filled bubbles (A/B/C/D) for each question.
-      3. Cross-check against the answer key and compute score.
+    Read answer and numeric roll-number bubbles with OpenCV.
     """
-    import base64
-    import urllib.request as _urllib_req
 
     try:
         exam_obj_id = ObjectId(exam_id)
@@ -2053,112 +2182,73 @@ def upload_omr(request, exam_id):
     if not exam_doc:
         messages.error(request, "Offline exam not found.")
         return redirect("offline_exam_list")
+    if not can_manage_offline_exam(request.user, exam_doc):
+        messages.error(request, "Access denied to this offline exam.")
+        return redirect("offline_exam_list")
 
     sub = subjects_collection.find_one({"_id": exam_doc.get("subject_id")})
     exam_doc["subject_name"] = sub.get("name", "—") if sub else "—"
 
     if request.method == "POST":
+        exam_questions = [questions_collection.find_one({"_id": qid}) for qid in exam_doc.get("question_ids", [])]
+        if any(not question or question.get("question_type") != "MCQ" for question in exam_questions):
+            messages.error(request, "This paper contains unsupported question types. Create a new offline paper using MCQs only before scanning answer sheets.")
+            return redirect("upload_omr", exam_id=exam_id)
         uploaded_files = request.FILES.getlist("omr_sheets")
         if not uploaded_files:
             messages.error(request, "Please upload at least one OMR sheet image.")
+        elif not opencv_available():
+            messages.error(request, "OMR processing is unavailable because OpenCV is missing. Install the project dependencies with `pip install -r requirements.txt`.")
         else:
             new_results = []
             answer_key = exam_doc.get("answer_key", {})
             total_questions = len(exam_doc.get("question_ids", []))
+            total_marks = sum(
+                max(1, int(exam_doc.get("question_marks", {}).get(str(qid), 1)))
+                for qid in exam_doc.get("question_ids", [])
+            )
 
             for uploaded_file in uploaded_files:
                 image_bytes = uploaded_file.read()
-                image_b64 = base64.b64encode(image_bytes).decode("utf-8")
-
-                prompt = f"""You are an OMR sheet reader. Analyze this scanned OMR answer sheet image.
-
-This exam has {total_questions} questions, each with options A, B, C, or D.
-
-Extract:
-1. The student Roll Number or PEN number from the top of the sheet.
-2. The filled bubble (A, B, C, or D) for each question number.
-
-Return ONLY valid JSON:
-{{
-    "roll_number": "student roll number here",
-    "answers": {{
-        "1": "A",
-        "2": "B"
-    }}
-}}
-
-Rules:
-- roll_number: string (use "UNKNOWN" if unreadable)
-- answers: key is question number (string), value is filled bubble letter
-- Skip questions where bubble is not filled or unreadable
-- Return ONLY the JSON, no explanation"""
-
                 try:
-                    payload = json.dumps({
-                        "model": "llava",
-                        "prompt": prompt,
-                        "images": [image_b64],
-                        "stream": False,
-                        "options": {"temperature": 0.1, "num_predict": 512},
-                    }).encode("utf-8")
-
-                    req = _urllib_req.Request(
-                        "http://localhost:11434/api/generate",
-                        data=payload,
-                        headers={"Content-Type": "application/json"},
-                        method="POST",
-                    )
-                    with _urllib_req.urlopen(req, timeout=120) as resp:
-                        body = json.loads(resp.read().decode("utf-8"))
-                        raw_response = body.get("response", "").strip()
-
-                    raw_response = re.sub(r"<think>.*?</think>", "", raw_response, flags=re.DOTALL).strip()
-                    if raw_response.startswith("```"):
-                        raw_response = re.sub(r"^```[a-zA-Z]*\n?", "", raw_response)
-                        raw_response = raw_response.rstrip("`").strip()
-
-                    parsed = json.loads(raw_response)
-                    roll_number = str(parsed.get("roll_number", "UNKNOWN")).strip()
-                    student_answers = {str(k): str(v).upper().strip() for k, v in parsed.get("answers", {}).items()}
-
-                except Exception as e:
+                    student_answers, review_items = read_bubbles(image_bytes, total_questions)
+                    numeric_roll_number, roll_number_issue = read_roll_number(image_bytes)
+                except OMRProcessingError as e:
                     new_results.append({
-                        "file_name": uploaded_file.name,
-                        "roll_number": "ERROR",
-                        "score": 0,
-                        "total": total_questions,
-                        "percentage": 0,
-                        "status": "ERROR",
-                        "error": str(e),
-                        "answers": {},
-                        "processed_at": datetime.utcnow().isoformat(),
+                        "file_name": uploaded_file.name, "roll_number": "UNKNOWN",
+                        "student_id": None, "student_name": "", "mapping_status": "unmatched",
+                        "score": 0, "total": total_marks, "question_count": total_questions, "percentage": 0,
+                        "status": "REVIEW", "finalized": False, "review_items": [], "error": str(e),
+                        "answers": {}, "processed_at": datetime.utcnow().isoformat(),
                     })
                     continue
 
-                score = 0
-                detailed_results = {}
-                for idx, qid in enumerate(exam_doc.get("question_ids", []), start=1):
-                    q_id_str = str(qid)
-                    correct = answer_key.get(q_id_str, "").strip().upper()
-                    student_ans = student_answers.get(str(idx), "")
-                    is_correct = (student_ans == correct) if student_ans and correct else False
-                    if is_correct:
-                        score += 1
-                    detailed_results[str(idx)] = {
-                        "student_ans": student_ans or "—",
-                        "correct_ans": correct,
-                        "is_correct": is_correct,
-                    }
+                roll_number = numeric_roll_number or "UNKNOWN"
+                student, mapping_status = _find_student_by_roll_or_pen(roll_number)
+                if roll_number_issue:
+                    review_items.append({"question": "roll_number", **roll_number_issue})
 
-                percentage = round((score / total_questions) * 100, 1) if total_questions > 0 else 0
+                score, total_marks, percentage, detailed_results = score_answers(
+                    student_answers,
+                    answer_key,
+                    exam_doc.get("question_ids", []),
+                    exam_doc.get("question_marks", {}),
+                )
+                needs_review = bool(review_items) or student is None
 
                 new_results.append({
                     "file_name": uploaded_file.name,
                     "roll_number": roll_number,
+                    "student_id": student.pk if student else None,
+                    "student_name": (student.get_full_name() or student.username) if student else "",
+                    "mapping_status": mapping_status,
                     "score": score,
-                    "total": total_questions,
+                    "total": total_marks,
+                    "question_count": total_questions,
                     "percentage": percentage,
-                    "status": "PASSED" if percentage >= 40 else "FAILED",
+                    "status": "REVIEW" if needs_review else ("PASSED" if percentage >= 40 else "FAILED"),
+                    "finalized": False,
+                    "review_items": review_items,
                     "answers": detailed_results,
                     "processed_at": datetime.utcnow().isoformat(),
                 })
@@ -2171,10 +2261,163 @@ Rules:
             return redirect("upload_omr", exam_id=exam_id)
 
     exam_doc = offline_exams_collection.find_one({"_id": exam_obj_id})
-    omr_results = exam_doc.get("omr_results", []) if exam_doc else []
+    stored_omr_results = exam_doc.get("omr_results", []) if exam_doc else []
+    omr_results = []
+    for result_index, result in enumerate(stored_omr_results):
+        if result.get("finalized"):
+            continue
+        result["result_index"] = result_index
+        omr_results.append(result)
+    from django.contrib.auth import get_user_model
+    User = get_user_model()
+    student_choices = []
+    for student in User.objects.filter(role="STUDENT"):
+        student_choices.append({
+            "id": str(student.pk),
+            "label": f"{student.get_full_name() or student.username} · Roll {student.roll_number or '—'} · PEN {student.pen or '—'}",
+        })
 
     return render(request, "upload_omr.html", {
         "exam": exam_doc,
         "exam_id": exam_id,
         "omr_results": omr_results,
+        "student_choices": student_choices,
     })
+
+
+@login_required(login_url="login")
+def review_omr_result(request, exam_id, result_index):
+    """Save teacher-corrected answers for a sheet flagged by the OMR reader."""
+    try:
+        exam_obj_id = ObjectId(exam_id)
+    except Exception:
+        return redirect("offline_exam_list")
+    exam_doc = offline_exams_collection.find_one({"_id": exam_obj_id})
+    if not exam_doc:
+        messages.error(request, "Offline exam not found.")
+        return redirect("offline_exam_list")
+    if not can_manage_offline_exam(request.user, exam_doc):
+        messages.error(request, "Access denied to this offline exam.")
+        return redirect("offline_exam_list")
+    results = exam_doc.get("omr_results", [])
+    if result_index >= len(results) or results[result_index].get("finalized"):
+        messages.error(request, "That OMR result is not awaiting review.")
+        return redirect("upload_omr", exam_id=exam_id)
+    result = results[result_index]
+    if not result.get("answers"):
+        messages.error(request, "This sheet has no readable answer grid. Re-upload a clear answer-sheet image before finalizing.")
+        return redirect("upload_omr", exam_id=exam_id)
+    if request.method == "POST":
+        roll_number = request.POST.get("roll_number", result.get("roll_number", "UNKNOWN")).strip() or "UNKNOWN"
+        selected_student_id = request.POST.get("student_id", "").strip()
+        student = None
+        if selected_student_id:
+            from django.contrib.auth import get_user_model
+            User = get_user_model()
+            try:
+                student_pk = ObjectId(selected_student_id)
+            except Exception:
+                student_pk = selected_student_id
+            student = User.objects.filter(pk=student_pk, role="STUDENT").first()
+        if student is None:
+            student, mapping_status = _find_student_by_roll_or_pen(roll_number)
+        else:
+            mapping_status = "matched"
+        if student is None:
+            result.update({
+                "roll_number": roll_number,
+                "mapping_status": mapping_status,
+                "error": "Choose the correct student or enter a roll number / PEN that matches a student account before finalizing.",
+            })
+            offline_exams_collection.update_one(
+                {"_id": exam_obj_id}, {"$set": {f"omr_results.{result_index}": result}}
+            )
+            messages.error(request, "This result still needs a unique student match. Select the student and save again.")
+            return redirect("upload_omr", exam_id=exam_id)
+
+        if roll_number.casefold() in {"", "unknown", "unreadable"}:
+            roll_number = student.pen or student.roll_number or "UNKNOWN"
+
+        answer_key = exam_doc.get("answer_key", {})
+        corrected_answers = {
+            str(idx): request.POST.get(f"answer_{idx}", "").strip().upper()
+            for idx in range(1, len(exam_doc.get("question_ids", [])) + 1)
+        }
+        score, total_marks, percentage, details = score_answers(
+            corrected_answers,
+            answer_key,
+            exam_doc.get("question_ids", []),
+            exam_doc.get("question_marks", {}),
+        )
+        result.update({
+            "roll_number": roll_number,
+            "student_id": student.pk,
+            "student_name": student.get_full_name() or student.username,
+            "mapping_status": "matched",
+            "score": score, "total": total_marks, "percentage": percentage,
+            "status": "PASSED" if percentage >= 40 else "FAILED",
+            "answers": details, "review_items": [], "reviewed_manually": True, "finalized": True,
+        })
+        offline_exams_collection.update_one(
+            {"_id": exam_obj_id}, {"$set": {f"omr_results.{result_index}": result}}
+        )
+        messages.success(request, "Manual OMR review saved and score finalized.")
+        return redirect("results")
+    else:
+        messages.error(request, "Manual review is available for flagged sheets with a detected answer grid. Re-scan sheets with missing page markers.")
+    return redirect("upload_omr", exam_id=exam_id)
+
+
+@login_required(login_url="login")
+def delete_omr_result(request, exam_id, result_index):
+    """Delete one pending OMR scan without affecting finalized records."""
+    if request.method != "POST":
+        return redirect("upload_omr", exam_id=exam_id)
+    try:
+        exam_obj_id = ObjectId(exam_id)
+    except Exception:
+        return redirect("offline_exam_list")
+    exam_doc = offline_exams_collection.find_one({"_id": exam_obj_id})
+    if not exam_doc or not can_manage_offline_exam(request.user, exam_doc):
+        messages.error(request, "Access denied to this offline exam.")
+        return redirect("offline_exam_list")
+
+    stored_results = exam_doc.get("omr_results", [])
+    if result_index < 0 or result_index >= len(stored_results):
+        messages.error(request, "That OMR result could not be found.")
+    elif stored_results[result_index].get("finalized"):
+        messages.error(request, "Finalized OMR results cannot be deleted from the pending queue.")
+    else:
+        stored_results.pop(result_index)
+        offline_exams_collection.update_one(
+            {"_id": exam_obj_id}, {"$set": {"omr_results": stored_results}}
+        )
+        messages.success(request, "Pending OMR scan deleted.")
+    return redirect("upload_omr", exam_id=exam_id)
+
+
+@login_required(login_url="login")
+def clear_pending_omr_results(request, exam_id):
+    """Remove all unfinalized OMR scans for one offline exam."""
+    if request.method != "POST":
+        return redirect("upload_omr", exam_id=exam_id)
+    try:
+        exam_obj_id = ObjectId(exam_id)
+    except Exception:
+        return redirect("offline_exam_list")
+    exam_doc = offline_exams_collection.find_one({"_id": exam_obj_id})
+    if not exam_doc or not can_manage_offline_exam(request.user, exam_doc):
+        messages.error(request, "Access denied to this offline exam.")
+        return redirect("offline_exam_list")
+
+    stored_results = exam_doc.get("omr_results", [])
+    finalized_results = [result for result in stored_results if result.get("finalized")]
+    removed_count = len(stored_results) - len(finalized_results)
+    if removed_count:
+        offline_exams_collection.update_one(
+            {"_id": exam_obj_id}, {"$set": {"omr_results": finalized_results}}
+        )
+        messages.success(request, f"Deleted {removed_count} pending OMR scan(s). Finalized results were kept.")
+    else:
+        messages.info(request, "There are no pending OMR scans to delete.")
+    return redirect("upload_omr", exam_id=exam_id)

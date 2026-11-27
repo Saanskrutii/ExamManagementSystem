@@ -1,47 +1,59 @@
 {% extends "base_teacher.html" %}
 {% load static %}
 
-{% block page_title %}Logout{% endblock %}
-{% block navbar_title %}Logout{% endblock %}
+{% block page_title %}Sign Out{% endblock %}
+{% block navbar_title %}Sign Out{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/logout.css' %}">
+<style>
+  .logout-container {
+    display: flex; align-items: center; justify-content: center;
+    min-height: calc(100vh - var(--nh) - 64px);
+  }
+  .logout-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--r-xl); padding: 48px 40px;
+    box-shadow: var(--shadow-lg); max-width: 420px; width: 100%;
+    text-align: center; animation: modal-in .25s ease;
+  }
+  @keyframes modal-in { from { opacity:0;transform:translateY(12px) } to { opacity:1;transform:none } }
+  .logout-icon-wrap {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: var(--red-bg); color: var(--red);
+    display: inline-flex; align-items: center; justify-content: center;
+    margin-bottom: 22px;
+  }
+  .logout-icon-wrap svg { width: 30px; height: 30px; }
+  .logout-title { font-size: var(--xl); font-weight: 700; color: var(--txt); margin-bottom: 10px; }
+  .logout-desc { font-size: var(--sm); color: var(--txt-m); line-height: 1.6; margin-bottom: 28px; }
+  .logout-actions { display: flex; gap: 12px; justify-content: center; }
+  .security-note {
+    display: flex; align-items: center; gap: 8px; justify-content: center;
+    margin-top: 22px; font-size: var(--xs); color: var(--txt-m);
+  }
+  .security-note svg { width: 13px; height: 13px; flex-shrink: 0; color: var(--txt-s); }
+</style>
 {% endblock %}
 
 {% block content %}
-<div class="logout-page">
-
-    <div class="logout-header">
-        <h1 class="logout-title">Logout</h1>
-        <p class="logout-subtitle">You are about to sign out of the Exam Management System.</p>
+<div class="logout-container">
+  <div class="logout-card">
+    <div class="logout-icon-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
     </div>
-
-    <div class="logout-wrapper">
-        <div class="logout-card">
-            <div class="logout-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                    <polyline points="16 17 21 12 16 7"></polyline>
-                    <line x1="21" y1="12" x2="9" y2="12"></line>
-                </svg>
-            </div>
-
-            <h2 class="logout-message">Are you sure you want to logout?</h2>
-            <p class="logout-hint">You will need to sign in again to access your dashboard, exams, and student data.</p>
-
-            <div class="logout-actions">
-                <button type="button" class="btn btn-cancel">Cancel</button>
-                <a href="{% url 'home' %}" class="btn btn-logout">Logout</a>
-            </div>
-
-            <div class="security-note">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                </svg>
-                <span>For your security, always logout before leaving a shared computer.</span>
-            </div>
-        </div>
+    <h1 class="logout-title">Sign Out?</h1>
+    <p class="logout-desc">You are about to sign out of Meridian. You'll need to log back in to access your dashboard, exams, and data.</p>
+    <div class="logout-actions">
+      <button type="button" class="btn-secondary" onclick="history.back()">Stay Logged In</button>
+      <a href="{% url 'home' %}" class="btn-danger" style="text-decoration:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" width="14" height="14"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Sign Out
+      </a>
     </div>
-
+    <div class="security-note">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Always sign out on shared computers for your security.
+    </div>
+  </div>
 </div>
 {% endblock %}

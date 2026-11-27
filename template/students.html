@@ -5,66 +5,138 @@
 {% block navbar_title %}Students{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/students.css' %}">
+<style>
+  .search-bar-wrap { display:flex; gap:10px; align-items:center; margin-bottom:18px; flex-wrap:wrap; }
+  .search-input-wrap { position:relative; flex:1; min-width:220px; }
+  .search-input-wrap svg { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--txt-m); pointer-events:none; }
+  .search-input { width:100%; padding:9px 14px 9px 38px; border:1px solid var(--border); border-radius:var(--r); font-size:var(--sm); background:var(--surface); color:var(--txt); box-sizing:border-box; transition:border-color var(--tf),box-shadow var(--tf); }
+  .search-input:focus { outline:none; border-color:var(--indigo); box-shadow:0 0 0 3px var(--indigo-bg); }
+  .student-count-chip { background:var(--indigo-bg); color:var(--indigo); padding:4px 12px; border-radius:20px; font-size:var(--xs); font-weight:700; white-space:nowrap; }
+
+  .student-table-wrap { background:var(--surface); border:1px solid var(--border); border-radius:var(--r-lg); overflow:hidden; box-shadow:var(--shadow-xs); }
+  .student-table { width:100%; border-collapse:collapse; }
+  .student-table thead th {
+    background:var(--bg); padding:11px 18px;
+    font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--txt-m);
+    text-align:left; border-bottom:1px solid var(--border);
+  }
+  .student-table tbody tr { border-bottom:1px solid var(--border-m); transition:background var(--tf); }
+  .student-table tbody tr:last-child { border-bottom:none; }
+  .student-table tbody tr:hover { background:var(--bg); }
+  .student-table td { padding:13px 18px; font-size:var(--sm); vertical-align:middle; color:var(--txt); }
+
+  .stu-cell { display:flex; align-items:center; gap:10px; }
+  .stu-avatar {
+    width:34px; height:34px; border-radius:50%; flex-shrink:0;
+    background:linear-gradient(135deg, #d7bd86, #ad8951);
+    color:#172f43; font-size:11px; font-weight:700;
+    display:inline-flex; align-items:center; justify-content:center;
+  }
+  .stu-name { font-weight:600; color:var(--txt); }
+  .stu-username { font-size:var(--xs); color:var(--txt-m); }
+  .stu-email { color:var(--txt-m); font-size:var(--sm); }
+
+  .status-active { background:var(--green-bg); color:var(--green); padding:3px 10px; border-radius:20px; font-size:10px; font-weight:700; }
+  .status-inactive { background:var(--red-bg); color:var(--red); padding:3px 10px; border-radius:20px; font-size:10px; font-weight:700; }
+</style>
 {% endblock %}
 
 {% block content %}
+<div class="student-directory-page">
 
-<div class="st-page">
-
-  <!-- Page Header -->
-  <div class="st-header">
-    <div>
-      <h1 class="st-title">Students</h1>
-      <p class="st-subtitle">Monitor and review student user accounts registered in the portal</p>
-    </div>
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Students</h2>
+    <p class="page-subtitle">Monitor student accounts registered in the portal.</p>
   </div>
-
-  <!-- Table Card -->
-  <div class="st-card" style="margin-top: 20px;">
-    <div class="st-table-scroll">
-      <table class="st-table">
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Username</th>
-            <th>Email</th>
-            <th>Role</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% if students %}
-            {% for st in students %}
-              <tr>
-                <td>
-                  <div class="st-student">
-                    <div class="st-avatar">{{ st.username|slice:":2"|upper }}</div>
-                    <span class="st-student-name">{{ st.first_name }} {{ st.last_name }}</span>
-                  </div>
-                </td>
-                <td class="st-roll">{{ st.username }}</td>
-                <td class="st-email">{{ st.email }}</td>
-                <td>Student</td>
-                <td>
-                  {% if st.is_active %}
-                    <span class="st-status st-status-active">Active</span>
-                  {% else %}
-                    <span class="st-status st-status-inactive">Inactive</span>
-                  {% endif %}
-                </td>
-              </tr>
-            {% endfor %}
-          {% else %}
-            <tr>
-              <td colspan="5" style="text-align: center; color: #64748b; padding: 32px;">No registered student accounts found.</td>
-            </tr>
-          {% endif %}
-        </tbody>
-      </table>
-    </div>
-  </div>
-
+  {% if students %}
+    <span class="student-count-chip">{{ students|length }} Student{{ students|length|pluralize }}</span>
+  {% endif %}
 </div>
 
+<div class="search-bar-wrap">
+  <div class="search-input-wrap">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" width="16" height="16"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" class="search-input" id="stuSearch" placeholder="Search by name, username or email…">
+  </div>
+</div>
+
+<div class="student-table-wrap">
+  <div style="overflow-x:auto;">
+    <table class="student-table" id="stuTable">
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Username</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if students %}
+          {% for st in students %}
+          <tr>
+            <td>
+              <div class="stu-cell">
+                <div class="stu-avatar">{{ st.username|slice:":2"|upper }}</div>
+                <div>
+                  <div class="stu-name">{{ st.first_name }} {{ st.last_name }}</div>
+                  <div class="stu-username">@{{ st.username }}</div>
+                </div>
+              </div>
+            </td>
+            <td class="stu-username">{{ st.username }}</td>
+            <td class="stu-email">{{ st.email }}</td>
+            <td><span style="font-size:var(--xs);font-weight:600;color:var(--txt-m);">Student</span></td>
+            <td>
+              {% if st.is_active %}
+                <span class="status-active">Active</span>
+              {% else %}
+                <span class="status-inactive">Inactive</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="5" style="text-align:center;padding:48px;color:var(--txt-m);">
+              No registered student accounts found.
+            </td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if students %}
+  <div id="noResultsRow" style="display:none;padding:40px;text-align:center;color:var(--txt-m);font-size:var(--sm);">
+    No students match your search.
+  </div>
+  {% endif %}
+</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var input = document.getElementById("stuSearch");
+  if (!input) return;
+  input.addEventListener("input", function () {
+    var q = this.value.toLowerCase().trim();
+    var rows = document.querySelectorAll("#stuTable tbody tr");
+    var visible = 0;
+    rows.forEach(function (r) {
+      var text = r.textContent.toLowerCase();
+      var match = !q || text.includes(q);
+      r.style.display = match ? "" : "none";
+      if (match) visible++;
+    });
+    var noRow = document.getElementById("noResultsRow");
+    if (noRow) noRow.style.display = (q && visible === 0) ? "block" : "none";
+  });
+});
+</script>
 {% endblock %}

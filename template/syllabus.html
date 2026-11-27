@@ -5,250 +5,189 @@
 {% block navbar_title %}Syllabus{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/syllabus.css' %}">
 <style>
-    .modal-backdrop {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(15, 23, 42, 0.5);
-        display: none;
-        align-items: center;
-        justify-content: center;
-        z-index: 1000;
-        padding: 1rem;
-    }
-    .modal-backdrop.active {
-        display: flex;
-    }
-    .modal-card {
-        background: #ffffff;
-        border-radius: 12px;
-        width: 100%;
-        max-width: 500px;
-        padding: 24px;
-        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
-    }
-    .modal-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 16px;
-    }
-    .modal-title {
-        font-size: 1.25rem;
-        font-weight: 600;
-        margin: 0;
-    }
-    .modal-close {
-        background: none;
-        border: none;
-        font-size: 1.5rem;
-        cursor: pointer;
-        color: #64748b;
-    }
-    .form-group {
-        margin-bottom: 16px;
-    }
-    .form-label {
-        display: block;
-        font-size: 0.875rem;
-        font-weight: 500;
-        margin-bottom: 6px;
-    }
-    .form-input {
-        width: 100%;
-        padding: 10px 14px;
-        border: 1px solid #e2e8f0;
-        border-radius: 8px;
-        font-size: 0.95rem;
-        box-sizing: border-box;
-    }
-    .form-input:focus {
-        outline: none;
-        border-color: #2563eb;
-        box-shadow: 0 0 0 3px #eff6ff;
-    }
-    .modal-actions {
-        display: flex;
-        justify-content: flex-end;
-        gap: 12px;
-        margin-top: 24px;
-    }
+  .modal-backdrop { position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;z-index:200;padding:1rem;backdrop-filter:blur(4px); }
+  .modal-backdrop.active { display:flex; }
+  .modal-card { background:var(--surface);border-radius:var(--r-lg);width:100%;max-width:520px;padding:28px;box-shadow:var(--shadow-lg);animation:modal-in .2s cubic-bezier(.4,0,.2,1); }
+  @keyframes modal-in { from{opacity:0;transform:translateY(12px) scale(.97)} to{opacity:1;transform:none} }
+  .modal-header { display:flex;justify-content:space-between;align-items:center;margin-bottom:20px; }
+  .modal-title { font-size:var(--lg);font-weight:700;color:var(--txt);margin:0; }
+  .modal-close { display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:var(--r);color:var(--txt-m);font-size:1.2rem;transition:background var(--tf); }
+  .modal-close:hover { background:var(--bg);color:var(--txt); }
+  .modal-actions { display:flex;justify-content:flex-end;gap:10px;margin-top:24px; }
+
+  .unit-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--r-lg); padding: 20px;
+    box-shadow: var(--shadow-xs); margin-bottom: 14px;
+    transition: box-shadow var(--tb), transform var(--tb);
+    border-left: 4px solid var(--indigo);
+  }
+  .unit-card:hover { box-shadow: var(--shadow-md); transform: translateX(2px); }
+  .unit-card-top { display:flex;align-items:center;gap:14px;margin-bottom:12px; }
+  .unit-num-badge {
+    display: inline-flex; align-items:center;justify-content:center;
+    min-width: 48px; height: 30px; padding: 0 10px;
+    background: var(--indigo-bg); border-radius: var(--r);
+    font-size: var(--xs); font-weight: 700; color: var(--indigo);
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .unit-title { font-size: var(--base); font-weight: 700; color: var(--txt); }
+  .unit-subject { font-size: var(--xs); color: var(--txt-m); font-weight: 500; }
+  .unit-desc {
+    font-size: var(--sm); color: var(--txt-m); line-height: 1.65;
+    background: var(--bg); border: 1px solid var(--border-m);
+    border-radius: var(--r); padding: 12px 14px;
+    white-space: pre-wrap; font-family: inherit; margin-bottom: 14px;
+  }
+  .unit-actions { display:flex;justify-content:flex-end;gap:8px; }
 </style>
 {% endblock %}
 
 {% block content %}
 
-<div class="page-heading page-heading-row" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-    <div>
-        <h2 class="page-title">Syllabus Management</h2>
-        <p class="page-subtitle">Add manually or upload a PDF to auto-extract units.</p>
-    </div>
-
-    <div style="display: flex; gap: 10px;">
-        <button type="button" class="btn-outline" id="openPdfModal" style="background: #ffffff; border: 1px solid #cbd5e1; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; color: #1e293b;">
-            📄 Upload PDF Syllabus
-        </button>
-        <button type="button" class="btn-primary" id="openAddUnitModal">
-            <span class="btn-icon" aria-hidden="true">+</span>
-            Add Syllabus Unit
-        </button>
-    </div>
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Syllabus Management</h2>
+    <p class="page-subtitle">Add manually or upload a PDF to auto-extract units from MongoDB.</p>
+  </div>
+  <div style="display:flex;gap:10px;">
+    <button type="button" class="btn-secondary" id="openPdfModal">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" width="15" height="15"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
+      Upload PDF
+    </button>
+    <button type="button" class="btn-primary" id="openAddUnitModal">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="15" height="15"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add Unit
+    </button>
+  </div>
 </div>
 
-{# ── System Messages (e.g. Unit Created / Updated / PDF Extracted / Deleted) ── #}
 {% if messages %}
-    {% for message in messages %}
-        <div class="alert alert-{{ message.tags }}" style="padding: 12px 16px; border-radius: 8px; margin-bottom: 20px; background-color: #f0fdf4; border: 1px solid #86efac; color: #166534;">
-            {{ message }}
-        </div>
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+  {% endfor %}
+{% endif %}
+
+<!-- Subject Filter -->
+<div class="filter-bar">
+  <select class="filter-select" id="subjectFilter" style="min-width:240px;">
+    <option value="">All Subjects</option>
+    {% for s in subjects %}
+      <option value="{{ s.id }}" {% if s.id|stringformat:"s" == selected_subject_id %}selected{% endif %}>{{ s.name }} ({{ s.code }})</option>
     {% endfor %}
-{% endif %}
-
-<!-- ================= TOP CONTROLS ================= -->
-<div class="syllabus-toolbar" style="margin-bottom: 24px; display: flex; gap: 16px; align-items: center;">
-    <div class="subject-select-wrap" style="flex: 1; max-width: 350px;">
-        <select id="subjectFilter" class="subject-select" style="width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 0.95rem;">
-            <option value="">All Subjects</option>
-            {% for s in subjects %}
-                <option value="{{ s.id }}" {% if s.id|stringformat:"s" == selected_subject_id %}selected{% endif %}>
-                    {{ s.name }} ({{ s.code }})
-                </option>
-            {% endfor %}
-        </select>
-    </div>
+  </select>
 </div>
 
-<!-- ================= SYLLABUS UNITS GRID ================= -->
+<!-- Units List -->
 {% if units %}
-    <section class="syllabus-grid" aria-label="Syllabus units list">
-        {% for unit in units %}
-            <article class="syllabus-card" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); margin-bottom: 16px;">
-                <div class="syllabus-card-top" style="display: flex; align-items: flex-start; gap: 12px;">
-                    <div class="file-type-icon" style="background: #eff6ff; color: #2563eb; font-weight: 700; padding: 10px 14px; border-radius: 8px; font-size: 0.9rem;">
-                        Unit {{ unit.unit_number }}
-                    </div>
-                    <div class="syllabus-heading" style="flex: 1;">
-                        <h3 class="syllabus-subject-name" style="margin: 0; font-size: 1.1rem; color: #0f172a;">{{ unit.title }}</h3>
-                        <span class="syllabus-file-name" style="color: #64748b; font-size: 0.85rem; font-weight: 500;">
-                            {{ unit.subject.name }} ({{ unit.subject.code }})
-                        </span>
-                    </div>
-                </div>
-
-                {% if unit.description %}
-                    <div style="font-size: 0.925rem; color: #334155; margin: 16px 0 0 0; line-height: 1.7; background: #f8fafc; padding: 16px; border-radius: 8px; border: 1px solid #e2e8f0; white-space: pre-wrap; font-family: inherit;">
-                        {{ unit.description }}
-                    </div>
-                {% endif %}
-
-                <div class="syllabus-actions" style="margin-top: 16px; display: flex; justify-content: flex-end; gap: 8px;">
-                    <a href="{% url 'edit_syllabus' unit.id %}" class="btn-outline" style="text-decoration: none; padding: 6px 14px;">
-                        ✏ Edit Unit
-                    </a>
-                    <form action="{% url 'delete_syllabus' unit.id %}" method="post" onsubmit="return confirm('Delete Unit {{ unit.unit_number }}: {{ unit.title }}?');" style="margin: 0;">
-                        {% csrf_token %}
-                        <button type="submit" class="btn-outline btn-outline-danger" style="padding: 6px 14px;">
-                            🗑 Delete Unit
-                        </button>
-                    </form>
-                </div>
-            </article>
-        {% endfor %}
-    </section>
+  <div style="margin-top:4px;">
+    {% for unit in units %}
+    <div class="unit-card">
+      <div class="unit-card-top">
+        <span class="unit-num-badge">Unit {{ unit.unit_number }}</span>
+        <div>
+          <div class="unit-title">{{ unit.title }}</div>
+          <div class="unit-subject">{{ unit.subject.name }} ({{ unit.subject.code }})</div>
+        </div>
+      </div>
+      {% if unit.description %}
+        <div class="unit-desc">{{ unit.description }}</div>
+      {% endif %}
+      <div class="unit-actions">
+        <a href="{% url 'edit_syllabus' unit.id %}" class="btn-secondary btn-sm">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><path d="M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4z"/></svg>
+          Edit
+        </a>
+        <form action="{% url 'delete_syllabus' unit.id %}" method="post" onsubmit="return confirm('Delete Unit {{ unit.unit_number }}: {{ unit.title }}?');" style="margin:0;">
+          {% csrf_token %}
+          <button type="submit" class="btn-danger btn-sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><path d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2m2 0-1 14a1 1 0 01-1 1H7a1 1 0 01-1-1L5 6z"/></svg>
+            Delete
+          </button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
 {% else %}
-    <section class="empty-state-container" aria-label="No syllabus uploaded" style="text-align: center; padding: 48px 20px; background: #ffffff; border-radius: 12px; border: 1px dashed #cbd5e1;">
-        <div class="empty-state-icon" aria-hidden="true" style="font-size: 2.5rem; margin-bottom: 12px;">📘</div>
-        <h3 style="font-size: 1.1rem; color: #1e293b; margin: 0 0 6px 0;">No Syllabus Units Found</h3>
-        <p class="empty-state-text" style="color: #64748b; margin: 0 0 16px 0;">Click "Add Syllabus Unit" or "Upload PDF Syllabus" to import topics into MongoDB.</p>
-    </section>
+  <div class="empty-state" style="min-height:320px;border:1px dashed var(--border);border-radius:var(--r-lg);">
+    <div class="empty-state-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="22" height="22"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
+    </div>
+    <p class="empty-state-title">No syllabus units found</p>
+    <p class="empty-state-desc">Add units manually or upload a PDF syllabus to auto-extract them into MongoDB.</p>
+    <button type="button" class="btn-primary" id="openAddUnitModalEmpty" style="margin-top:14px;">+ Add Unit</button>
+  </div>
 {% endif %}
 
-{# ── Add Unit Modal ── #}
-<div class="modal-backdrop" id="addUnitModal">
-    <div class="modal-card">
-        <div class="modal-header">
-            <h3 class="modal-title">Add Syllabus Unit</h3>
-            <button type="button" class="modal-close" id="closeAddUnitModal">&times;</button>
-        </div>
-
-        <form action="{% url 'syllabus' %}" method="post">
-            {% csrf_token %}
-
-            <div class="form-group">
-                <label for="id_subject" class="form-label">Select Subject *</label>
-                <select name="subject" id="id_subject" class="form-input" required>
-                    <option value="">-- Choose Subject --</option>
-                    {% for s in subjects %}
-                        <option value="{{ s.id }}" {% if s.id|stringformat:"s" == selected_subject_id %}selected{% endif %}>
-                            {{ s.name }} ({{ s.code }})
-                        </option>
-                    {% endfor %}
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label for="id_unit_number" class="form-label">Unit / Module Number *</label>
-                <input type="number" name="unit_number" id="id_unit_number" class="form-input" placeholder="e.g. 1" min="1" value="1" required>
-            </div>
-
-            <div class="form-group">
-                <label for="id_title" class="form-label">Unit Title *</label>
-                <input type="text" name="title" id="id_title" class="form-input" placeholder="e.g. Introduction to Relational Databases" required>
-            </div>
-
-            <div class="form-group">
-                <label for="id_description" class="form-label">Topics / Description (Optional)</label>
-                <textarea name="description" id="id_description" class="form-input" rows="3" placeholder="Key topics, concepts, or modules covered in this unit..."></textarea>
-            </div>
-
-            <div class="modal-actions">
-                <button type="button" class="btn-outline" id="cancelAddUnitModal">Cancel</button>
-                <button type="submit" class="btn-primary">Save Unit</button>
-            </div>
-        </form>
+<!-- Add Unit Modal -->
+<div class="modal-backdrop" id="addUnitModal" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 class="modal-title">Add Syllabus Unit</h3>
+      <button type="button" class="modal-close" id="closeAddUnitModal">&times;</button>
     </div>
+    <form action="{% url 'syllabus' %}" method="post">
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="id_subject" class="form-label">Subject <sup style="color:var(--red)">*</sup></label>
+        <select name="subject" id="id_subject" class="form-control" required>
+          <option value="">-- Choose Subject --</option>
+          {% for s in subjects %}
+            <option value="{{ s.id }}" {% if s.id|stringformat:"s" == selected_subject_id %}selected{% endif %}>{{ s.name }} ({{ s.code }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="id_unit_number" class="form-label">Unit / Module Number <sup style="color:var(--red)">*</sup></label>
+        <input type="number" name="unit_number" id="id_unit_number" class="form-control" placeholder="e.g. 1" min="1" value="1" required>
+      </div>
+      <div class="form-group">
+        <label for="id_title" class="form-label">Unit Title <sup style="color:var(--red)">*</sup></label>
+        <input type="text" name="title" id="id_title" class="form-control" placeholder="e.g. Introduction to Relational Databases" required>
+      </div>
+      <div class="form-group">
+        <label for="id_description" class="form-label">Topics / Description (Optional)</label>
+        <textarea name="description" id="id_description" class="form-control" rows="3" placeholder="Key topics, concepts, or modules covered in this unit…"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="cancelAddUnitModal">Cancel</button>
+        <button type="submit" class="btn-primary">Save Unit</button>
+      </div>
+    </form>
+  </div>
 </div>
 
-{# ── PDF Upload & Extract Modal ── #}
-<div class="modal-backdrop" id="pdfUploadModal">
-    <div class="modal-card">
-        <div class="modal-header">
-            <h3 class="modal-title">Upload Syllabus PDF</h3>
-            <button type="button" class="modal-close" id="closePdfModal">&times;</button>
-        </div>
-
-        <form action="{% url 'upload_syllabus_pdf' %}" method="post" enctype="multipart/form-data">
-            {% csrf_token %}
-
-            <div class="form-group">
-                <label for="subject_id" class="form-label">Select Target Subject *</label>
-                <select name="subject_id" id="subject_id" class="form-input" required>
-                    <option value="">-- Choose Subject --</option>
-                    {% for s in subjects %}
-                        <option value="{{ s.id }}">{{ s.name }} ({{ s.code }})</option>
-                    {% endfor %}
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label for="pdf_file" class="form-label">Select PDF Document *</label>
-                <input type="file" name="pdf_file" id="pdf_file" accept=".pdf" class="form-input" required>
-            </div>
-
-            <p style="font-size: 0.825rem; color: #64748b; margin-top: 4px;">
-                Our parser will automatically read the PDF text, extract units (e.g. Unit 1, Unit 2), and insert them directly into MongoDB!
-            </p>
-
-            <div class="modal-actions">
-                <button type="button" class="btn-outline" id="cancelPdfModal">Cancel</button>
-                <button type="submit" class="btn-primary">Extract & Save Units</button>
-            </div>
-        </form>
+<!-- PDF Upload Modal -->
+<div class="modal-backdrop" id="pdfUploadModal" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 class="modal-title">Upload Syllabus PDF</h3>
+      <button type="button" class="modal-close" id="closePdfModal">&times;</button>
     </div>
+    <form action="{% url 'upload_syllabus_pdf' %}" method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="subject_id" class="form-label">Target Subject <sup style="color:var(--red)">*</sup></label>
+        <select name="subject_id" id="subject_id" class="form-control" required>
+          <option value="">-- Choose Subject --</option>
+          {% for s in subjects %}
+            <option value="{{ s.id }}">{{ s.name }} ({{ s.code }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="pdf_file" class="form-label">PDF Document <sup style="color:var(--red)">*</sup></label>
+        <input type="file" name="pdf_file" id="pdf_file" accept=".pdf" class="form-control" required>
+        <span class="form-hint">Our parser will extract unit headings and insert them directly into MongoDB.</span>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="cancelPdfModal">Cancel</button>
+        <button type="submit" class="btn-primary">Extract &amp; Save Units</button>
+      </div>
+    </form>
+  </div>
 </div>
 
 {% endblock %}
@@ -256,39 +195,23 @@
 {% block extra_js %}
 {{ block.super }}
 <script>
-    document.addEventListener("DOMContentLoaded", function() {
-        var subjectFilter = document.getElementById("subjectFilter");
+document.addEventListener("DOMContentLoaded", function() {
+  // Subject filter
+  var sf = document.getElementById("subjectFilter");
+  if (sf) sf.addEventListener("change", function() {
+    window.location.href = "{% url 'syllabus' %}" + (this.value ? "?subject=" + this.value : "");
+  });
 
-        if (subjectFilter) {
-            subjectFilter.addEventListener("change", function() {
-                var selectedVal = this.value;
-                if (selectedVal) {
-                    window.location.href = "{% url 'syllabus' %}?subject=" + selectedVal;
-                } else {
-                    window.location.href = "{% url 'syllabus' %}";
-                }
-            });
-        }
-
-        // Add Unit Modal
-        var unitModal = document.getElementById("addUnitModal");
-        var openUnitBtn = document.getElementById("openAddUnitModal");
-        var closeUnitBtn = document.getElementById("closeAddUnitModal");
-        var cancelUnitBtn = document.getElementById("cancelAddUnitModal");
-
-        if (openUnitBtn) openUnitBtn.addEventListener("click", function() { unitModal.classList.add("active"); });
-        if (closeUnitBtn) closeUnitBtn.addEventListener("click", function() { unitModal.classList.remove("active"); });
-        if (cancelUnitBtn) cancelUnitBtn.addEventListener("click", function() { unitModal.classList.remove("active"); });
-
-        // PDF Upload Modal
-        var pdfModal = document.getElementById("pdfUploadModal");
-        var openPdfBtn = document.getElementById("openPdfModal");
-        var closePdfBtn = document.getElementById("closePdfModal");
-        var cancelPdfBtn = document.getElementById("cancelPdfModal");
-
-        if (openPdfBtn) openPdfBtn.addEventListener("click", function() { pdfModal.classList.add("active"); });
-        if (closePdfBtn) closePdfBtn.addEventListener("click", function() { pdfModal.classList.remove("active"); });
-        if (cancelPdfBtn) cancelPdfBtn.addEventListener("click", function() { pdfModal.classList.remove("active"); });
-    });
+  // Helper to attach modal logic
+  function attachModal(modalId, openIds, closeIds) {
+    var modal = document.getElementById(modalId);
+    if (!modal) return;
+    openIds.forEach(function(id){ var b = document.getElementById(id); if(b) b.addEventListener("click", function(){ modal.classList.add("active"); }); });
+    closeIds.forEach(function(id){ var b = document.getElementById(id); if(b) b.addEventListener("click", function(){ modal.classList.remove("active"); }); });
+    modal.addEventListener("click", function(e){ if(e.target === modal) modal.classList.remove("active"); });
+  }
+  attachModal("addUnitModal",    ["openAddUnitModal","openAddUnitModalEmpty"], ["closeAddUnitModal","cancelAddUnitModal"]);
+  attachModal("pdfUploadModal",  ["openPdfModal"],  ["closePdfModal","cancelPdfModal"]);
+});
 </script>
 {% endblock %}

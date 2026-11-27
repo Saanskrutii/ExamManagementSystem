@@ -47,14 +47,14 @@ def reassemble_pdf_tokens(raw_text):
 
 def extract_syllabus_with_ollama(raw_text: str) -> list:
     """
-    Sends extracted PDF text to local Ollama / Qwen3 for structured syllabus extraction.
+    Sends extracted PDF text to the configured local Ollama model for structured syllabus extraction.
     No data leaves your machine.
     """
     import urllib.request
     import urllib.error
 
     OLLAMA_URL = "http://localhost:11434/api/generate"
-    OLLAMA_MODEL = "llava"
+    OLLAMA_MODEL = "llava:latest"
 
     prompt = f"""You are an academic syllabus parser.
 Analyse the following syllabus text and extract all educational units/chapters/modules.
@@ -73,6 +73,7 @@ SYLLABUS TEXT:
         "model": OLLAMA_MODEL,
         "prompt": prompt,
         "stream": False,
+        "format": "json",
         "options": {"temperature": 0.2, "num_predict": 2048},
     }).encode("utf-8")
 
@@ -84,14 +85,14 @@ SYLLABUS TEXT:
     )
 
     try:
-        with urllib.request.urlopen(req, timeout=120) as resp:
+        with urllib.request.urlopen(req, timeout=300) as resp:
             body = json.loads(resp.read().decode("utf-8"))
             raw_response = body.get("response", "").strip()
     except urllib.error.URLError as e:
         print(f"[AI Service] Ollama unreachable: {e}")
         return []
 
-    # Strip <think>...</think> blocks (Qwen3 thinking mode)
+    # Strip optional model reasoning blocks.
     raw_response = re.sub(r"<think>.*?</think>", "", raw_response, flags=re.DOTALL).strip()
     # Strip markdown fences
     if raw_response.startswith("```"):
@@ -124,7 +125,7 @@ SYLLABUS TEXT:
 def extract_syllabus_from_pdf(pdf_file):
     """
     High-Precision Syllabus Parser.
-    First tries PyPDF2 text extraction. If it's a scanned PDF, falls back to Gemini AI OCR.
+    First extracts embedded PDF text, then uses local Ollama for best-effort parsing.
     """
     pdf_file.seek(0)
     reader = PdfReader(pdf_file)
@@ -191,7 +192,7 @@ def extract_syllabus_from_pdf(pdf_file):
         if current_unit:
             e_match = essential_pattern_check(line_str)
             if e_match:
-                current_unit["items"].append(f"📌 Essential Learnings: {e_match}")
+                current_unit["items"].append(f"Essential Learnings: {e_match}")
                 continue
 
             # We don't need chapter_re match if we already treat "Chapter" as a unit boundary,

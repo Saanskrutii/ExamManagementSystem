@@ -2,93 +2,177 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign Up | Exam Management System</title>
-    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Create your Meridian account to manage and take examinations.">
+  <title>Sign Up | Meridian</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/login.css' %}">
+  <link rel="stylesheet" href="{% static 'css/brand-site.css' %}?v=2">
 </head>
 <body>
 
-    <main class="auth-page">
-        <div class="auth-card">
+<main class="auth-page">
 
-            <div class="auth-brand">
-                <div class="auth-logo" aria-hidden="true">
-                    <span class="auth-logo-mark">EMS</span>
-                </div>
-                <h1 class="auth-title">Create Account</h1>
-                <p class="auth-subtitle">Join the Exam Management System</p>
-            </div>
+  <!-- ── Left Hero Panel ── -->
+  <div class="auth-hero">
+    <div class="hero-brand">
+      <div class="hero-logo-mark" aria-hidden="true">✦</div>
+      <span class="hero-brand-name">Meridian</span>
+    </div>
 
-            {# ── Display form-level errors (passwords don't match, etc.) ── #}
-            {% if form.non_field_errors %}
-                <div class="alert alert-error">
-                    {% for error in form.non_field_errors %}
-                        <p>{{ error }}</p>
-                    {% endfor %}
-                </div>
-            {% endif %}
+    <div class="hero-content">
+      <h1 class="hero-title">Join the<br><span>Future</span> of<br>Examination</h1>
+      <p class="hero-subtitle">Set up your account in seconds. Create your first exam within minutes. Powerful tools, zero complexity.</p>
+    </div>
 
-            {# ── Signup Form ── #}
-            <form class="auth-form" action="{% url 'signup' %}" method="post" novalidate>
-                {% csrf_token %}
+    <div class="hero-features">
+      <div class="hero-feature">
+        <div class="hero-feature-dot"></div>
+        Teachers get full question bank and AI generation tools
+      </div>
+      <div class="hero-feature">
+        <div class="hero-feature-dot"></div>
+        Students get a clean portal with instant results
+      </div>
+      <div class="hero-feature">
+        <div class="hero-feature-dot"></div>
+        Both roles share a unified, modern dashboard
+      </div>
+      <div class="hero-feature">
+        <div class="hero-feature-dot"></div>
+        Secure authentication and role-based access
+      </div>
+    </div>
+  </div>
 
-                <div class="form-group">
-                    <label for="username" class="form-label">Username</label>
-                    {{ form.username }}
-                    {% if form.username.errors %}
-                        <span class="form-error">{{ form.username.errors.0 }}</span>
-                    {% endif %}
-                </div>
+  <!-- ── Right Form Panel ── -->
+  <div class="auth-form-panel">
+    <div class="auth-card">
 
-                <div class="form-group">
-                    <label for="email" class="form-label">Email Address</label>
-                    {{ form.email }}
-                    {% if form.email.errors %}
-                        <span class="form-error">{{ form.email.errors.0 }}</span>
-                    {% endif %}
-                </div>
+      <div class="auth-brand-sm">
+        <div class="auth-logo-sm" aria-hidden="true">✦</div>
+        <span class="auth-brand-text">Meridian</span>
+      </div>
 
-                <div class="form-group">
-                    <label for="role" class="form-label">I am a</label>
-                    {{ form.role }}
-                    {% if form.role.errors %}
-                        <span class="form-error">{{ form.role.errors.0 }}</span>
-                    {% endif %}
-                </div>
+      <h1 class="auth-title">Create account</h1>
+      <p class="auth-subtitle">Fill in your details to get started.</p>
 
-                <div class="form-group">
-                    <label for="password" class="form-label">Password</label>
-                    {{ form.password }}
-                    {% if form.password.errors %}
-                        <span class="form-error">{{ form.password.errors.0 }}</span>
-                    {% endif %}
-                </div>
+      {% if form.non_field_errors %}
+        <div class="alert alert-error">
+          {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+        </div>
+      {% endif %}
 
-                <div class="form-group">
-                    <label for="confirm_password" class="form-label">Confirm Password</label>
-                    {{ form.confirm_password }}
-                    {% if form.confirm_password.errors %}
-                        <span class="form-error">{{ form.confirm_password.errors.0 }}</span>
-                    {% endif %}
-                </div>
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
 
-                <button type="submit" class="btn-primary">
-                    Create Account
-                </button>
+      <form class="auth-form" action="{% url 'signup' %}" method="post" novalidate>
+        {% csrf_token %}
 
-            </form>
-
-            <div class="auth-switch">
-                <p>Already have an account? <a href="{% url 'login' %}" class="auth-switch-link">Sign In</a></p>
-            </div>
-
+        <div class="form-group">
+          <label for="id_username" class="form-label">Username</label>
+          <input
+            type="text"
+            name="username"
+            id="id_username"
+            class="form-control"
+            placeholder="Choose a username"
+            autocomplete="username"
+            required
+          >
+          {% if form.username.errors %}
+            <span class="form-error">{{ form.username.errors.0 }}</span>
+          {% endif %}
         </div>
 
-        <footer class="auth-footer">
-            <p>&copy; 2026 Exam Management System</p>
-        </footer>
-    </main>
+        <div class="form-group">
+          <label for="id_email" class="form-label">Email Address</label>
+          <input
+            type="email"
+            name="email"
+            id="id_email"
+            class="form-control"
+            placeholder="you@example.com"
+            autocomplete="email"
+          >
+          {% if form.email.errors %}
+            <span class="form-error">{{ form.email.errors.0 }}</span>
+          {% endif %}
+        </div>
 
+        <div class="form-group">
+          <label for="id_role" class="form-label">I am a</label>
+          {{ form.role }}
+          {% if form.role.errors %}
+            <span class="form-error">{{ form.role.errors.0 }}</span>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          <label for="id_password" class="form-label">Password</label>
+          <input
+            type="password"
+            name="password"
+            id="id_password"
+            class="form-control"
+            placeholder="Create a strong password"
+            autocomplete="new-password"
+            required
+          >
+          {% if form.password.errors %}
+            <span class="form-error">{{ form.password.errors.0 }}</span>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          <label for="id_confirm_password" class="form-label">Confirm Password</label>
+          <input
+            type="password"
+            name="confirm_password"
+            id="id_confirm_password"
+            class="form-control"
+            placeholder="Repeat your password"
+            autocomplete="new-password"
+            required
+          >
+          {% if form.confirm_password.errors %}
+            <span class="form-error">{{ form.confirm_password.errors.0 }}</span>
+          {% endif %}
+        </div>
+
+        <button type="submit" id="signupBtn" class="btn-auth">
+          Create Account
+        </button>
+      </form>
+
+      <div class="auth-switch">
+        Already have an account? <a href="{% url 'login' %}">Sign in</a>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<script>
+  // Style the role select with form-control class
+  var roleSelect = document.getElementById('id_role');
+  if (roleSelect) roleSelect.className = 'form-control';
+
+  var form = document.querySelector('.auth-form');
+  var btn  = document.getElementById('signupBtn');
+  if (form && btn) {
+    form.addEventListener('submit', function() {
+      btn.disabled = true;
+      btn.textContent = 'Creating account…';
+    });
+  }
+</script>
 </body>
 </html>

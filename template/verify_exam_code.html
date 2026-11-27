@@ -6,78 +6,96 @@
 
 {% block extra_css %}
 <style>
-    .verify-card {
-        background: #ffffff;
-        border-radius: 12px;
-        max-width: 500px;
-        padding: 32px;
-        box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
-        border: 1px solid #e2e8f0;
-        margin: 40px auto;
-        text-align: center;
-    }
-    .form-group {
-        margin-top: 24px;
-        margin-bottom: 20px;
-    }
-    .form-input {
-        width: 100%;
-        padding: 14px 18px;
-        border: 2px solid #cbd5e1;
-        border-radius: 8px;
-        font-size: 1.1rem;
-        box-sizing: border-box;
-        text-align: center;
-        letter-spacing: 2px;
-        font-weight: 700;
-        color: #0f172a;
-    }
-    .form-input:focus {
-        outline: none;
-        border-color: #2563eb;
-        box-shadow: 0 0 0 3px #eff6ff;
-    }
-    .exam-badge-icon {
-        font-size: 3rem;
-        margin-bottom: 12px;
-    }
+  .verify-container {
+    display: flex; align-items: center; justify-content: center;
+    min-height: calc(100vh - var(--nh) - 64px);
+  }
+  .verify-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--r-xl); padding: 40px 36px;
+    box-shadow: var(--shadow-lg); max-width: 460px; width: 100%;
+    text-align: center; animation: fade-up .25s ease;
+  }
+  @keyframes fade-up { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:none} }
+  .verify-icon {
+    width: 68px; height: 68px; border-radius: 50%;
+    background: var(--indigo-bg); color: var(--indigo);
+    display: inline-flex; align-items: center; justify-content: center;
+    margin-bottom: 18px;
+  }
+  .verify-icon svg { width: 30px; height: 30px; }
+  .verify-title { font-size: var(--xl); font-weight: 700; color: var(--txt); margin-bottom: 4px; }
+  .verify-subtitle { font-size: var(--sm); color: var(--txt-m); margin-bottom: 20px; }
+
+  .verify-meta {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: var(--r); padding: 14px 16px; margin-bottom: 22px;
+    display: flex; flex-direction: column; gap: 6px; text-align: left;
+  }
+  .verify-meta-row { display: flex; align-items: center; gap: 8px; font-size: var(--sm); color: var(--txt-m); }
+  .verify-meta-row strong { color: var(--txt); font-weight: 600; }
+
+  .access-input {
+    width: 100%; padding: 14px 18px;
+    border: 2px solid var(--border); border-radius: var(--r-md);
+    font-size: 1.15rem; font-weight: 800; font-family: monospace;
+    letter-spacing: 3px; text-align: center; color: var(--txt);
+    background: var(--surface); box-sizing: border-box;
+    transition: border-color var(--tf), box-shadow var(--tf);
+    text-transform: uppercase;
+  }
+  .access-input:focus { outline: none; border-color: var(--indigo); box-shadow: 0 0 0 3px var(--indigo-bg); }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="verify-card">
-    <div class="exam-badge-icon">🔐</div>
-    
-    <h2 style="margin-top: 0; margin-bottom: 8px; font-size: 1.35rem; color: #0f172a;">{{ exam.title }}</h2>
-    <p style="color: #64748b; font-size: 0.9rem; margin-top: 0;">Subject: {{ exam.subject_name }}</p>
+<div class="verify-container">
+  <div class="verify-card">
+    <div class="verify-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+    </div>
+    <h2 class="verify-title">{{ exam.title }}</h2>
+    <p class="verify-subtitle">{{ exam.subject_name }}</p>
 
-    {# ── System Messages ── #}
-    {% if messages %}
-        {% for message in messages %}
-            <div class="alert alert-{{ message.tags }}" style="padding: 10px 14px; border-radius: 6px; margin: 16px 0; background-color: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 0.85rem; font-weight: 500;">
-                {{ message }}
-            </div>
-        {% endfor %}
-    {% endif %}
-
-    <div style="background: #f8fafc; padding: 14px; border-radius: 8px; border: 1px solid #e2e8f0; margin-top: 20px; text-align: left; font-size: 0.875rem;">
-        ⏱ Duration: <strong style="color: #0f172a;">{{ exam.duration_minutes }} Minutes</strong><br>
-        📊 Passing Marks: <strong style="color: #0f172a;">{{ exam.passing_marks }} Marks</strong><br>
-        📝 Questions: <strong style="color: #0f172a;">{{ exam.question_ids|length }} Questions</strong>
+    <div class="verify-meta">
+      <div class="verify-meta-row">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" width="14" height="14"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Duration: <strong>{{ exam.duration_minutes }} minutes</strong>
+      </div>
+      <div class="verify-meta-row">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" width="14" height="14"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+        Passing Marks: <strong>{{ exam.passing_marks }}</strong>
+      </div>
+      <div class="verify-meta-row">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" width="14" height="14"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4z"/></svg>
+        Questions: <strong>{{ exam.question_ids|length }}</strong>
+      </div>
     </div>
 
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}" style="text-align:left;margin-bottom:14px;">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
     <form action="{% url 'verify_exam_code' exam.id %}" method="post">
-        {% csrf_token %}
-
-        <div class="form-group">
-            <label for="accessCodeInput" class="form-label" style="font-weight: 600; display: block; margin-bottom: 10px; color: #475569; font-size: 0.95rem;">Enter Exam Access Code *</label>
-            <input type="text" name="access_code" id="accessCodeInput" class="form-input" placeholder="CODE123" required autocomplete="off">
-        </div>
-
-        <div style="display: flex; gap: 12px; justify-content: center; margin-top: 24px;">
-            <a href="{% url 'student_dashboard' %}" class="btn-outline" style="text-decoration: none; padding: 12px 20px; display: inline-block;">Cancel</a>
-            <button type="submit" class="btn-primary" style="padding: 12px 24px; font-weight: 600;">Unlock & Start Attempt 🚀</button>
-        </div>
+      {% csrf_token %}
+      <div class="form-group" style="margin-bottom:18px;">
+        <label for="accessCodeInput" class="form-label" style="text-align:left;display:block;">
+          Exam Access Code <sup style="color:var(--red)">*</sup>
+        </label>
+        <input type="text" name="access_code" id="accessCodeInput"
+               class="access-input" placeholder="CODE123"
+               required autocomplete="off" maxlength="20">
+      </div>
+      <div style="display:flex;gap:12px;justify-content:center;">
+        <a href="{% url 'student_dashboard' %}" class="btn-secondary" style="text-decoration:none;">Cancel</a>
+        <button type="submit" class="btn-primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="14" height="14"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>
+          Unlock &amp; Start
+        </button>
+      </div>
     </form>
+  </div>
 </div>
 {% endblock %}

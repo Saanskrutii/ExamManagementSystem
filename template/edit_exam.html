@@ -5,94 +5,69 @@
 {% block navbar_title %}Edit Exam{% endblock %}
 
 {% block content %}
-<style>
-    .edit-card {
-        background: #fff; border: 1px solid #e2e8f0; border-radius: 16px;
-        padding: 32px; max-width: 620px; margin: 0 auto;
-        box-shadow: 0 4px 20px rgba(15,23,42,.06);
-    }
-    .edit-title { font-size: 1.1rem; font-weight: 700; color: #0f172a; margin: 0 0 6px; }
-    .edit-sub   { font-size: .82rem; color: #94a3b8; margin-bottom: 28px; }
-    .form-group { margin-bottom: 18px; }
-    .form-label { display: block; font-size: .82rem; font-weight: 700; color: #374151; margin-bottom: 6px; }
-    .form-input {
-        width: 100%; padding: 10px 14px; border: 1.5px solid #e2e8f0;
-        border-radius: 8px; font-size: .9rem; color: #0f172a;
-        background: #f8fafc; box-sizing: border-box; transition: border .2s;
-    }
-    .form-input:focus { outline: none; border-color: #6366f1; background: #fff; }
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    .btn-row { display: flex; gap: 12px; margin-top: 24px; }
-    .info-chip {
-        display: inline-flex; align-items: center; gap: 6px;
-        background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px;
-        padding: 10px 14px; font-size: .82rem; color: #1d4ed8;
-        margin-bottom: 20px;
-    }
-</style>
 
-<div class="page-heading">
-    <h2 class="page-title">✏️ Edit Exam</h2>
-    <p class="page-subtitle">Update exam details — questions cannot be changed here</p>
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Edit Exam</h2>
+    <p class="page-subtitle">Update schedule, duration, passing marks, or access code.</p>
+  </div>
+  <a href="{% url 'scheduled_exams' %}" class="btn-secondary">← Back to Exams</a>
 </div>
 
-<div class="edit-card">
-    <div class="info-chip">
-        ℹ️ You can update the title, schedule, duration, passing marks, and access code. To change questions, delete and recreate the exam.
+{% if messages %}
+  {% for msg in messages %}
+    <div class="alert alert-{{ msg.tags }}">{{ msg }}</div>
+  {% endfor %}
+{% endif %}
+
+<div style="max-width:640px;margin:0 auto;">
+  <div class="panel-card">
+    <div style="background:var(--indigo-bg);border:1px solid #C7D2FE;border-radius:var(--r-md);padding:12px 16px;margin-bottom:24px;font-size:var(--xs);color:var(--txt-m);display:flex;align-items:flex-start;gap:8px;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="var(--indigo)" stroke-width="1.8" stroke-linecap="round" width="15" height="15" style="flex-shrink:0;margin-top:1px;"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+      You can update the title, schedule window, duration, passing marks, and access code. To change questions, delete and recreate the exam.
     </div>
 
-    {% if messages %}
-        {% for msg in messages %}
-        <div style="background:{% if msg.tags == 'error' %}#fee2e2{% else %}#dcfce7{% endif %}; border:1px solid {% if msg.tags == 'error' %}#fca5a5{% else %}#86efac{% endif %}; border-radius:8px; padding:12px 16px; margin-bottom:16px; font-size:.88rem; color:{% if msg.tags == 'error' %}#991b1b{% else %}#166534{% endif %};">
-            {{ msg }}
-        </div>
-        {% endfor %}
-    {% endif %}
-
     <form method="POST">
-        {% csrf_token %}
+      {% csrf_token %}
 
+      <div class="form-group">
+        <label class="form-label">Exam Title <sup style="color:var(--red)">*</sup></label>
+        <input type="text" name="title" class="form-control" value="{{ exam.title }}" required placeholder="e.g. Midterm Exam">
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
         <div class="form-group">
-            <label class="form-label">Exam Title *</label>
-            <input type="text" name="title" class="form-input" value="{{ exam.title }}" required placeholder="e.g. Midterm Exam">
+          <label class="form-label">Start Date &amp; Time</label>
+          <input type="datetime-local" name="start_time" class="form-control" value="{{ exam.start_time }}">
         </div>
-
-        <div class="form-row">
-            <div class="form-group">
-                <label class="form-label">Start Date & Time</label>
-                <input type="datetime-local" name="start_time" class="form-input" value="{{ exam.start_time }}">
-            </div>
-            <div class="form-group">
-                <label class="form-label">End Date & Time</label>
-                <input type="datetime-local" name="end_time" class="form-input" value="{{ exam.end_time }}">
-            </div>
-        </div>
-
-        <div class="form-row">
-            <div class="form-group">
-                <label class="form-label">Duration (Minutes)</label>
-                <input type="number" name="duration_minutes" class="form-input" value="{{ exam.duration_minutes }}" min="1" max="300" placeholder="e.g. 60">
-            </div>
-            <div class="form-group">
-                <label class="form-label">Passing Marks</label>
-                <input type="number" name="passing_marks" class="form-input" value="{{ exam.passing_marks }}" min="0" placeholder="e.g. 20">
-            </div>
-        </div>
-
         <div class="form-group">
-            <label class="form-label">Access Code</label>
-            <input type="text" name="access_code" class="form-input" value="{{ exam.access_code }}" placeholder="e.g. EXAM2026">
+          <label class="form-label">End Date &amp; Time</label>
+          <input type="datetime-local" name="end_time" class="form-control" value="{{ exam.end_time }}">
         </div>
+        <div class="form-group">
+          <label class="form-label">Duration (Minutes)</label>
+          <input type="number" name="duration_minutes" class="form-control" value="{{ exam.duration_minutes }}" min="1" max="300">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Passing Marks</label>
+          <input type="number" name="passing_marks" class="form-control" value="{{ exam.passing_marks }}" min="0">
+        </div>
+      </div>
 
-        <div class="btn-row">
-            <button type="submit" class="btn-primary" style="flex:1; padding:12px;">
-                💾 Save Changes
-            </button>
-            <a href="{% url 'scheduled_exams' %}" class="btn-outline" style="flex:1; text-align:center; text-decoration:none; padding:12px; display:block; box-sizing:border-box;">
-                Cancel
-            </a>
-        </div>
+      <div class="form-group">
+        <label class="form-label">Access Code</label>
+        <input type="text" name="access_code" class="form-control" value="{{ exam.access_code }}" placeholder="e.g. EXAM2026">
+      </div>
+
+      <div style="display:flex;gap:12px;margin-top:8px;">
+        <button type="submit" class="btn-primary" style="flex:1;justify-content:center;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="15" height="15"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          Save Changes
+        </button>
+        <a href="{% url 'scheduled_exams' %}" class="btn-secondary" style="flex:1;text-align:center;display:flex;align-items:center;justify-content:center;">Cancel</a>
+      </div>
     </form>
+  </div>
 </div>
 
 {% endblock %}

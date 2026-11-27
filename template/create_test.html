@@ -6,271 +6,280 @@
 
 {% block extra_css %}
 <style>
-    .create-exam-card {
-        background: #ffffff;
-        border-radius: 12px;
-        max-width: 900px;
-        padding: 32px;
-        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
-        border: 1px solid #e2e8f0;
-        margin: 20px auto;
-    }
-    .form-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 20px;
-    }
-    .form-group {
-        margin-bottom: 20px;
-    }
-    .form-label {
-        display: block;
-        font-size: 0.875rem;
-        font-weight: 600;
-        margin-bottom: 8px;
-        color: #1e293b;
-    }
-    .form-input {
-        width: 100%;
-        padding: 11px 14px;
-        border: 1px solid #cbd5e1;
-        border-radius: 8px;
-        font-size: 0.95rem;
-        box-sizing: border-box;
-    }
-    .form-input:focus {
-        outline: none;
-        border-color: #2563eb;
-        box-shadow: 0 0 0 3px #eff6ff;
-    }
-    .mode-tab-buttons {
-        display: flex;
-        gap: 12px;
-        margin-bottom: 24px;
-        border-bottom: 2px solid #e2e8f0;
-        padding-bottom: 12px;
-    }
-    .tab-btn {
-        padding: 10px 20px;
-        border-radius: 8px;
-        border: 1px solid #cbd5e1;
-        background: #f8fafc;
-        font-weight: 600;
-        cursor: pointer;
-        font-size: 0.95rem;
-        color: #475569;
-    }
-    .tab-btn.active {
-        background: #2563eb;
-        color: #ffffff;
-        border-color: #2563eb;
-    }
-    .mode-block {
-        display: none;
-    }
-    .mode-block.active {
-        display: block;
-    }
-    .question-picker-box {
-        border: 1px solid #e2e8f0;
-        border-radius: 8px;
-        max-height: 350px;
-        overflow-y: auto;
-        padding: 12px;
-        background: #fafafa;
-    }
-    .q-item-row {
-        display: flex;
-        align-items: flex-start;
-        gap: 12px;
-        padding: 12px;
-        border-bottom: 1px solid #e2e8f0;
-        background: #ffffff;
-        border-radius: 6px;
-        margin-bottom: 8px;
-    }
-    .badge-easy { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
-    .badge-medium { background: #fffbebf; color: #92400e; border: 1px solid #fef3c7; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
-    .badge-hard { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
+  .create-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    max-width: 920px;
+    padding: 36px;
+    box-shadow: var(--shadow-sm);
+    margin: 0 auto;
+  }
+  .section-divider {
+    font-size: var(--sm); font-weight: 700; color: var(--txt);
+    letter-spacing: -.01em; margin: 28px 0 16px;
+    padding-bottom: 10px; border-bottom: 2px solid var(--border-m);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-divider span {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--indigo); color: #fff;
+    font-size: .65rem; font-weight: 800;
+    flex-shrink: 0;
+  }
+  .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  @media (max-width:680px) { .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; } }
+
+  /* Mode tabs */
+  .mode-tabs {
+    display: flex; gap: 10px; margin-bottom: 20px;
+  }
+  .mode-tab {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 18px; border-radius: var(--r-md);
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    font: 500 var(--sm)/1 var(--font);
+    color: var(--txt-m); cursor: pointer;
+    transition: all var(--tf);
+  }
+  .mode-tab.active {
+    background: var(--indigo-bg);
+    border-color: var(--indigo);
+    color: var(--indigo); font-weight: 600;
+  }
+  .mode-tab svg { width: 15px; height: 15px; }
+
+  .mode-block { display: none; }
+  .mode-block.active { display: block; }
+
+  /* Question picker */
+  .q-picker-wrap {
+    border: 1px solid var(--border); border-radius: var(--r-md);
+    max-height: 380px; overflow-y: auto;
+    background: var(--bg); padding: 4px;
+    scrollbar-width: thin;
+  }
+  .q-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 14px; background: var(--surface);
+    border-radius: var(--r); margin-bottom: 4px;
+    border: 1px solid var(--border-m);
+    transition: border-color var(--tf), box-shadow var(--tf);
+  }
+  .q-item:hover { border-color: var(--indigo); box-shadow: 0 0 0 2px var(--indigo-bg); }
+  .q-item-check { margin-top: 3px; flex-shrink: 0; cursor: pointer; width: 16px; height: 16px; accent-color: var(--indigo); }
+  .q-item-body { flex: 1; min-width: 0; }
+  .q-item-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .q-item-text { font-size: var(--sm); color: var(--txt); font-weight: 500; }
+  .q-marks-wrap { display: flex; align-items: center; gap: 6px; font-size: var(--xs); color: var(--txt-m); flex-shrink: 0; }
+  .q-marks-input { width: 58px; padding: 4px 8px; border: 1px solid var(--border); border-radius: var(--r); font: 400 var(--xs)/1 var(--font); color: var(--txt); text-align: center; }
+
+  /* Auto mode grid */
+  .auto-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  @media (max-width:640px) { .auto-grid { grid-template-columns: 1fr; } }
+  .auto-box {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--r-md); padding: 16px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .auto-box-label {
+    font-size: var(--xs); font-weight: 700; color: var(--txt-m);
+    text-transform: uppercase; letter-spacing: .05em; display: flex; align-items: center; gap: 6px;
+  }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="create-exam-card">
-    <h2 style="margin-top: 0; margin-bottom: 24px; font-size: 1.4rem; color: #0f172a;">Create & Schedule Exam</h2>
 
-    {# ── System Messages ── #}
-    {% if messages %}
-        {% for message in messages %}
-            <div class="alert alert-{{ message.tags }}" style="padding: 12px 16px; border-radius: 8px; margin-bottom: 20px; background-color: #fef2f2; border: 1px solid #fecaca; color: #991b1b;">
-                {{ message }}
-            </div>
-        {% endfor %}
-    {% endif %}
-
-    <form action="{% url 'create_test' %}" method="post" id="createExamForm">
-        {% csrf_token %}
-        <input type="hidden" name="assembly_mode" id="assemblyModeInput" value="MANUAL">
-
-        <!-- Step 1: Basic Exam Details -->
-        <div class="form-group">
-            <label for="id_title" class="form-label">Exam Title *</label>
-            <input type="text" name="title" id="id_title" class="form-input" placeholder="e.g., General Science Mid-Term Examination 2026" required>
-        </div>
-
-        <div class="form-grid">
-            <div class="form-group">
-                <label for="id_subject" class="form-label">Subject *</label>
-                <select name="subject_id" id="id_subject" class="form-input" required onchange="window.location.href='{% url 'create_test' %}?subject=' + this.value">
-                    {% for s in subjects %}
-                        <option value="{{ s.id }}" {% if s.id == selected_subject_id %}selected{% endif %}>
-                            {{ s.name }} ({{ s.code }})
-                        </option>
-                    {% endfor %}
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label for="id_access_code" class="form-label">Student Access Code *</label>
-                <input type="text" name="access_code" id="id_access_code" class="form-input" value="EXAM2026" required>
-            </div>
-
-            <div class="form-group">
-                <label for="id_duration" class="form-label">Duration (Minutes) *</label>
-                <input type="number" name="duration_minutes" id="id_duration" class="form-input" value="60" min="5" required>
-            </div>
-
-            <div class="form-group">
-                <label for="id_passing_marks" class="form-label">Passing Marks *</label>
-                <input type="number" name="passing_marks" id="id_passing_marks" class="form-input" value="20" min="1" required>
-            </div>
-
-            <div class="form-group">
-                <label for="id_start_time" class="form-label">Start Time / Schedule Window *</label>
-                <input type="datetime-local" name="start_time" id="id_start_time" class="form-input" required>
-            </div>
-
-            <div class="form-group">
-                <label for="id_end_time" class="form-label">End Time / Deadline *</label>
-                <input type="datetime-local" name="end_time" id="id_end_time" class="form-input" required>
-            </div>
-        </div>
-
-        <!-- Step 2: Question Assembly Mode Selector -->
-        <h3 style="margin-top: 28px; margin-bottom: 12px; font-size: 1.1rem; color: #1e293b;">Question Assembly Mode</h3>
-        
-        <div class="mode-tab-buttons">
-            <button type="button" class="tab-btn active" id="tabManual">✋ Mode 1: Manual Question Selection</button>
-            <button type="button" class="tab-btn" id="tabAuto">🤖 Mode 2: System Auto-Generate Rules</button>
-        </div>
-
-        <!-- Mode 1: Manual Selection Block -->
-        <div class="mode-block active" id="blockManual">
-            <p style="font-size: 0.9rem; color: #64748b; margin-top: 0;">Select questions from your Question Bank for this subject:</p>
-            
-            {% if questions %}
-                <div class="question-picker-box">
-                    {% for q in questions %}
-                        <div class="q-item-row">
-                            <input type="checkbox" name="selected_questions" value="{{ q.id }}" id="q_{{ q.id }}" style="margin-top: 4px;" checked>
-                            <label for="q_{{ q.id }}" style="cursor: pointer; flex: 1;">
-                                <div style="display: flex; justify-content: space-between; align-items: center;">
-                                    <span class="badge-{{ q.difficulty|lower }}">{{ q.difficulty }}</span>
-                                    <div style="display: flex; align-items: center; gap: 8px;">
-                                        <label style="font-size: 0.85rem; font-weight: 600; color: #475569;">{{ q.question_type }}</label>
-                                        <input type="number" name="marks_{{ q.id }}" value="{{ q.marks|default:1 }}" style="width: 60px; padding: 4px 8px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.85rem;" min="1" required onclick="event.stopPropagation();" onchange="document.getElementById('q_{{ q.id }}').checked = true;">
-                                        <span style="font-size: 0.85rem; color: #475569;">Marks</span>
-                                    </div>
-                                </div>
-                                <div style="font-weight: 500; color: #0f172a; margin-top: 6px;">{{ q.question_text }}</div>
-                            </label>
-                        </div>
-                    {% endfor %}
-                </div>
-            {% else %}
-                <div style="padding: 20px; text-align: center; background: #f8fafc; border-radius: 8px; color: #64748b;">
-                    No questions found in Question Bank for this subject yet. You can switch to Mode 2 (Auto-Generate Rules) or add questions in Question Bank / AI Generator.
-                </div>
-            {% endif %}
-        </div>
-
-        <!-- Mode 2: Auto Generation Rules Block -->
-        <div class="mode-block" id="blockAuto">
-            <p style="font-size: 0.9rem; color: #64748b; margin-top: 0;">Specify how many questions the system should randomly select from your Question Bank using PyMongo Aggregation:</p>
-
-            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; background: #f8fafc; padding: 20px; border-radius: 8px; border: 1px solid #e2e8f0;">
-                <div class="form-group" style="margin: 0;">
-                    <label for="num_easy" class="form-label">Number of EASY Questions</label>
-                    <input type="number" name="num_easy" id="num_easy" class="form-input" value="3" min="0">
-                    <div style="margin-top: 10px;">
-                        <label class="form-label" style="font-size: 0.8rem;">Marks per EASY</label>
-                        <input type="number" name="marks_easy" class="form-input" value="1" min="1">
-                    </div>
-                </div>
-                <div class="form-group" style="margin: 0;">
-                    <label for="num_medium" class="form-label">Number of MEDIUM Questions</label>
-                    <input type="number" name="num_medium" id="num_medium" class="form-input" value="5" min="0">
-                    <div style="margin-top: 10px;">
-                        <label class="form-label" style="font-size: 0.8rem;">Marks per MEDIUM</label>
-                        <input type="number" name="marks_medium" class="form-input" value="2" min="1">
-                    </div>
-                </div>
-                <div class="form-group" style="margin: 0;">
-                    <label for="num_hard" class="form-label">Number of HARD Questions</label>
-                    <input type="number" name="num_hard" id="num_hard" class="form-input" value="2" min="0">
-                    <div style="margin-top: 10px;">
-                        <label class="form-label" style="font-size: 0.8rem;">Marks per HARD</label>
-                        <input type="number" name="marks_hard" class="form-input" value="5" min="1">
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Submit Button -->
-        <div style="margin-top: 32px; display: flex; justify-content: flex-end; gap: 12px;">
-            <a href="{% url 'scheduled_exams' %}" class="btn-outline" style="text-decoration: none; padding: 12px 20px; display: inline-block;">Cancel</a>
-            <button type="submit" class="btn-primary" style="padding: 12px 24px; font-size: 1rem;">🚀 Create & Schedule Exam</button>
-        </div>
-    </form>
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Create &amp; Schedule Exam</h2>
+    <p class="page-subtitle">Configure exam details, select questions, and set a schedule window.</p>
+  </div>
+  <a href="{% url 'scheduled_exams' %}" class="btn-secondary">Cancel</a>
 </div>
+
+{% if messages %}
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+  {% endfor %}
+{% endif %}
+
+<div class="create-card">
+  <form action="{% url 'create_test' %}" method="post" id="createExamForm">
+    {% csrf_token %}
+    <input type="hidden" name="assembly_mode" id="assemblyModeInput" value="MANUAL">
+
+    <!-- Step 1: Basics -->
+    <div class="section-divider"><span>1</span> Exam Details</div>
+
+    <div class="form-group">
+      <label for="id_title" class="form-label">Exam Title <sup style="color:var(--red)">*</sup></label>
+      <input type="text" name="title" id="id_title" class="form-control" placeholder="e.g. General Science Mid-Term 2026" required>
+    </div>
+
+    <div class="form-grid-2">
+      <div class="form-group">
+        <label for="id_subject" class="form-label">Subject <sup style="color:var(--red)">*</sup></label>
+        <select name="subject_id" id="id_subject" class="form-control" required onchange="window.location.href='{% url 'create_test' %}?subject=' + this.value">
+          {% for s in subjects %}
+            <option value="{{ s.id }}" {% if s.id == selected_subject_id %}selected{% endif %}>{{ s.name }} ({{ s.code }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="id_access_code" class="form-label">Student Access Code <sup style="color:var(--red)">*</sup></label>
+        <input type="text" name="access_code" id="id_access_code" class="form-control" value="EXAM2026" required>
+      </div>
+      <div class="form-group">
+        <label for="id_duration" class="form-label">Duration (Minutes) <sup style="color:var(--red)">*</sup></label>
+        <input type="number" name="duration_minutes" id="id_duration" class="form-control" value="60" min="5" required>
+        <span class="form-hint">Time the student has once they start.</span>
+      </div>
+      <div class="form-group">
+        <label for="id_passing_marks" class="form-label">Passing Marks <sup style="color:var(--red)">*</sup></label>
+        <input type="number" name="passing_marks" id="id_passing_marks" class="form-control" value="20" min="1" required>
+      </div>
+      <div class="form-group">
+        <label for="id_start_time" class="form-label">Start Time (Access Window) <sup style="color:var(--red)">*</sup></label>
+        <input type="datetime-local" name="start_time" id="id_start_time" class="form-control" required>
+      </div>
+      <div class="form-group">
+        <label for="id_end_time" class="form-label">End Time / Deadline <sup style="color:var(--red)">*</sup></label>
+        <input type="datetime-local" name="end_time" id="id_end_time" class="form-control" required>
+      </div>
+    </div>
+
+    <!-- Step 2: Question Assembly -->
+    <div class="section-divider"><span>2</span> Question Assembly Mode</div>
+
+    <div class="mode-tabs">
+      <button type="button" class="mode-tab active" id="tabManual">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4z"/></svg>
+        Manual Selection
+      </button>
+      <button type="button" class="mode-tab" id="tabAuto">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+        Auto-Generate Rules
+      </button>
+    </div>
+
+    <!-- Mode 1: Manual -->
+    <div class="mode-block active" id="blockManual">
+      <p style="font-size:var(--sm);color:var(--txt-m);margin:0 0 14px;">Select questions from your Question Bank for this subject:</p>
+      {% if questions %}
+        <div class="q-picker-wrap">
+          {% for q in questions %}
+          <div class="q-item">
+            <input type="checkbox" class="q-item-check" name="selected_questions" value="{{ q.id }}" id="q_{{ q.id }}" checked>
+            <div class="q-item-body">
+              <div class="q-item-meta">
+                <span class="badge badge-{% if q.difficulty == 'EASY' %}success{% elif q.difficulty == 'HARD' %}danger{% else %}warning{% endif %}" style="font-size:.6rem;">{{ q.difficulty }}</span>
+                <span class="badge badge-neutral" style="font-size:.6rem;">{{ q.question_type }}</span>
+              </div>
+              <label for="q_{{ q.id }}" class="q-item-text" style="cursor:pointer;">{{ q.question_text }}</label>
+            </div>
+            <div class="q-marks-wrap">
+              <input type="number" name="marks_{{ q.id }}" value="{{ q.marks|default:1 }}" class="q-marks-input" min="1" required onclick="event.stopPropagation();" onchange="document.getElementById('q_{{ q.id }}').checked=true;">
+              <span>marks</span>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state" style="padding:24px;">
+          <p class="empty-state-title">No questions in bank for this subject</p>
+          <p class="empty-state-desc">Switch to Auto-Generate Rules or add questions in Question Bank / AI Generator.</p>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Mode 2: Auto -->
+    <div class="mode-block" id="blockAuto">
+      <p style="font-size:var(--sm);color:var(--txt-m);margin:0 0 14px;">Specify how many questions the system should randomly select from your Question Bank:</p>
+      <div class="auto-grid">
+        <div class="auto-box">
+          <div class="auto-box-label">
+            <span class="badge badge-success" style="font-size:.6rem;">EASY</span>
+            Easy Questions
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">Count</label>
+            <input type="number" name="num_easy" class="form-control" value="3" min="0">
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">Marks each</label>
+            <input type="number" name="marks_easy" class="form-control" value="1" min="1">
+          </div>
+        </div>
+        <div class="auto-box">
+          <div class="auto-box-label">
+            <span class="badge badge-warning" style="font-size:.6rem;">MEDIUM</span>
+            Medium Questions
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">Count</label>
+            <input type="number" name="num_medium" class="form-control" value="5" min="0">
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">Marks each</label>
+            <input type="number" name="marks_medium" class="form-control" value="2" min="1">
+          </div>
+        </div>
+        <div class="auto-box">
+          <div class="auto-box-label">
+            <span class="badge badge-danger" style="font-size:.6rem;">HARD</span>
+            Hard Questions
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">Count</label>
+            <input type="number" name="num_hard" class="form-control" value="2" min="0">
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">Marks each</label>
+            <input type="number" name="marks_hard" class="form-control" value="5" min="1">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Submit -->
+    <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:32px;padding-top:24px;border-top:1px solid var(--border-m);">
+      <a href="{% url 'scheduled_exams' %}" class="btn-secondary">Cancel</a>
+      <button type="submit" class="btn-primary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="15" height="15"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        Create &amp; Schedule Exam
+      </button>
+    </div>
+  </form>
+</div>
+
 {% endblock %}
 
 {% block extra_js %}
 {{ block.super }}
 <script>
-    document.addEventListener("DOMContentLoaded", function() {
-        var tabManual = document.getElementById("tabManual");
-        var tabAuto = document.getElementById("tabAuto");
-        var blockManual = document.getElementById("blockManual");
-        var blockAuto = document.getElementById("blockAuto");
-        var modeInput = document.getElementById("assemblyModeInput");
+document.addEventListener("DOMContentLoaded", function() {
+  var tabManual   = document.getElementById("tabManual");
+  var tabAuto     = document.getElementById("tabAuto");
+  var blockManual = document.getElementById("blockManual");
+  var blockAuto   = document.getElementById("blockAuto");
+  var modeInput   = document.getElementById("assemblyModeInput");
 
-        var startTimeInput = document.getElementById("id_start_time");
-        var endTimeInput = document.getElementById("id_end_time");
-        var durationInput = document.getElementById("id_duration");
-
-        // NOTE: Duration is intentionally NOT auto-filled from start/end time.
-        // Duration = how long the student gets ONCE they start the exam.
-        // Start/end time = the ACCESS WINDOW (deadline). These are two different things!
-        // Teachers must set duration_minutes manually.
-
-        if (tabManual && tabAuto) {
-            tabManual.addEventListener("click", function() {
-                tabManual.classList.add("active");
-                tabAuto.classList.remove("active");
-                blockManual.classList.add("active");
-                blockAuto.classList.remove("active");
-                modeInput.value = "MANUAL";
-            });
-
-            tabAuto.addEventListener("click", function() {
-                tabAuto.classList.add("active");
-                tabManual.classList.remove("active");
-                blockAuto.classList.add("active");
-                blockManual.classList.remove("active");
-                modeInput.value = "AUTO";
-            });
-        }
+  if (tabManual && tabAuto) {
+    tabManual.addEventListener("click", function() {
+      tabManual.classList.add("active"); tabAuto.classList.remove("active");
+      blockManual.classList.add("active"); blockAuto.classList.remove("active");
+      modeInput.value = "MANUAL";
     });
+    tabAuto.addEventListener("click", function() {
+      tabAuto.classList.add("active"); tabManual.classList.remove("active");
+      blockAuto.classList.add("active"); blockManual.classList.remove("active");
+      modeInput.value = "AUTO";
+    });
+  }
+});
 </script>
 {% endblock %}
